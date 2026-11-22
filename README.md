@@ -73,7 +73,7 @@ Các tầng:
 ├── docs/
 │   ├── SPEC.md                # Đặc tả kỹ thuật & quy ước tích hợp
 │   ├── TODO.md                # Phân công, lịch, cut-line
-│   └── BREAKAGE_LOG.md        # Nhật ký "v1 vỡ ở đâu, sửa thế nào"
+│   └── BREAKAGE_LOG/          # Nhật ký "v1 vỡ ở đâu, sửa thế nào"
 ├── implement/
 │   ├── data/                  # Reader, Dataset, exceptions
 │   ├── datasets/              # movielens loader

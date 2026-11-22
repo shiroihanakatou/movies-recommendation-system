@@ -25,7 +25,7 @@
 
 - **G1. Tương thích ngược.** Không truyền tham số mới ⇒ chạy y như v1 (khóa bằng golden test, mục 7).
 - **G2. Contract trước, code sau.** Đổi giao diện công khai ⇒ sửa `SPEC.md` trong cùng PR.
-- **G3. Mỗi lần "vỡ" phải ghi log** vào `docs/BREAKAGE_LOG.md` (mục 8). Đây là phần ăn điểm với yêu cầu của thầy.
+- **G3. Mỗi lần "vỡ" phải ghi log** vào file riêng của mình trong docs/BREAKAGE_LOG/<tên>.md (mục 8) trước khi mở PR.
 - **G4. Bám phong cách v1/Cornac:** tên hàm, tên tham số, layout thư mục.
 - **G5. Không thêm dependency** ngoài `numpy`, `pandas`, `scipy`, `cornac`.
 - **G6. Không sửa thuật toán `MF`.** Số liệu MF phải giữ nguyên (golden).
@@ -107,7 +107,10 @@ Kết luận: các thay đổi đã lên kế hoạch **không làm test cũ đ�
 - Test chạy trên toàn bộ MovieLens gắn `@unittest.skipUnless(os.environ.get("RUN_SLOW"), "slow")`. **Không dùng kiểu `if os.path.exists(...)`** của `test_reader`/`test_movielens` (thiếu file thì pass im lặng).
 - **Vị trí test (theo cây thật):** test Data đặt trực tiếp trong `tests/` (đầu file `ROOT_DIR = TEST_DIR/..`); `tests/model/` (model, `ROOT_DIR = TEST_DIR/../..`), `tests/experiment/`, `tests/serving/`; **thư mục mới `tests/eval_methods/`** cho Evaluation (Thái). Golden, `test_compare.py`, `test_package_imports.py` đặt trực tiếp trong `tests/`. **Mọi thư mục con phải có `__init__.py`** (hiện chưa có, task T0.8).
 - **Fixture:** `tests/data.txt` (UIR, 5 dòng) giữ nguyên; thêm `tests/data_uirt.txt` (phụ lục B).
-- **Test đỏ trước:** với mỗi điểm vỡ BRK, viết test làm lộ lỗi, chạy thấy đỏ, chụp/chép dòng lỗi vào breakage log, rồi mới sửa.
+- **Quy trình bắt buộc khi gặp điểm vỡ (Red-Test First / Test đỏ trước):**
+  1. Viết unit test làm lộ lỗi của v1 **trước** khi sửa code nguồn.
+  2. Chạy `unittest`, chụp/copy nguyên văn đoạn `Traceback` báo lỗi dán vào file `docs/BREAKAGE_LOG/<tên_thành_viên>.md` (mỗi người chỉ sửa file của mình để tránh merge conflict).
+  3. Tiến hành sửa code cho test chuyển xanh rồi mới commit/tạo PR.
 - Lệnh chuẩn: `python -m unittest discover -s tests -p "test*.py"`. **Đỏ thì không merge.**
 
 ### Quy ước Git
@@ -378,13 +381,19 @@ Thêm: chạy code v1 một lần trên tag `v1.0-do-an-1` với `StratifiedSpli
 
 ## 8. Breakage log
 
-Mẫu (`docs/BREAKAGE_LOG.md`):
+Để tránh xung đột khi merge PR từ nhiều nhánh, nhật ký vỡ được tách thành thư mục `docs/BREAKAGE_LOG/` gồm 4 file riêng biệt:
+- `docs/BREAKAGE_LOG/phat.md` (phụ trách: `BRK-1`, `BRK-10`)
+- `docs/BREAKAGE_LOG/thai.md` (phụ trách: `BRK-2`, `BRK-3`, `BRK-7`, `BRK-9`, `BRK-11`)
+- `docs/BREAKAGE_LOG/hung.md` (phụ trách: `BRK-5`, `BRK-6`, `BRK-8`)
+- `docs/BREAKAGE_LOG/phi.md` (phụ trách: `BRK-4`, `BRK-12` và các lỗi phát sinh lúc tích hợp)
+
+**Mẫu ghi từng mục trong file cá nhân:**
 
 ```markdown
 ### BRK-<số> — <tiêu đề>
 - **Ngày / người ghi:**
 - **Thay đổi gây ra:**
-- **Test làm lộ lỗi:** (tên test + dòng lỗi; viết test đỏ trước khi sửa, đây là bằng chứng cho thầy)
+- **Test làm lộ lỗi & Traceback:** (tên test + dòng lỗi; viết test đỏ trước khi sửa, đây là bằng chứng cho thầy)
 - **Cái gì vỡ:** (test/hàm/kết quả)
 - **Nguyên nhân gốc:** (giả định nào của v1 bị phá)
 - **Nguyên tắc SOLID/OOP liên quan:** (OCP? LSP? ISP? Encapsulation?)
@@ -437,7 +446,7 @@ Stub để không ai bị chặn:
 1. Đã merge vào `main` qua PR có review.
 2. Test mới đã viết và toàn bộ test cũ (kể cả golden) vẫn xanh.
 3. Docstring tiếng Việt NumPy-style cho mọi hàm/lớp công khai mới.
-4. Đã ghi `BREAKAGE_LOG.md` nếu gặp vỡ.
+4. Đã ghi đầy đủ test đỏ + traceback vào docs/BREAKAGE_LOG/<tên>.md nếu gặp vỡ.
 5. Đổi giao diện ⇒ đã cập nhật `SPEC.md`.
 6. Người làm giải thích được code của mình trong 2 phút (thầy có thể hỏi vấn đáp).
 

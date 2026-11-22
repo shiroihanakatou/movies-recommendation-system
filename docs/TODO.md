@@ -48,8 +48,8 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 |---|---|---|---|---|
 | T0.1 | Tag `v1.0-do-an-1`; bảo vệ `main`; thêm `docs/` | Phi | P0 | 0.5 |
 | T0.2 | **Mỗi người đọc SPEC mục của layer mình, đối chiếu code, báo chỗ sai.** Các file đã được đối chiếu ở SPEC mục 0.1 (hàng 14-22); ai thấy SPEC còn lệch code thì báo | Cả nhóm | P0 | 1.5 |
-| T0.3 | `tests/test_golden_v1.py` (bảng seed 1/42/3005, SPEC mục 7) | Phi | P0 | 2 |
-| T0.4 | Chạy v1: `StratifiedSplit(seed=42)` + `MF(k=10, seed=42)`, lưu `tests/golden/v1_mf_seed42.json` + test so sánh | Phi | P0 | 1.5 |
+| ~~T0.3~~ | `tests/test_golden_v1.py` (bảng seed 1/42/3005, SPEC mục 7) | Phi | P0 | 2 |
+| ~~T0.4~~ | Chạy v1: `StratifiedSplit(seed=42)` + `MF(k=10, seed=42)`, lưu `tests/golden/v1_mf_seed42.json` + test so sánh | Phi | P0 | 1.5 |
 | T0.5 | Tạo thư mục docs/BREAKAGE_LOG/ và 4 file khung (phi.md, phat.md, hung.md, thai.md) điền sẵn các mã BRK được phân công ở trạng thái "chưa gặp" theo mẫu SPEC mục 8. | Phi | P0 | 0.5 |
 | T0.6 | Chốt SPEC 1.0 sau phản hồi T0.2 | Phi | P0 | 1 |
 | T0.7 | **Phi đọc `compare.py` từng dòng**, viết 5 dòng mô tả luồng; làm rõ hai chỗ lệch với báo cáo v1 (mapping check, ép thread = 1: SPEC 6.4) và quyết định bổ sung vào code v2 | Phi | P0 | 1.5 |

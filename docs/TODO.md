@@ -53,7 +53,7 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 | T0.5 | Tạo thư mục docs/BREAKAGE_LOG/ và 4 file khung (phi.md, phat.md, hung.md, thai.md) điền sẵn các mã BRK được phân công ở trạng thái "chưa gặp" theo mẫu SPEC mục 8. | Phi | P0 | 0.5 |
 | T0.6 | Chốt SPEC 1.0 sau phản hồi T0.2 | Phi | P0 | 1 |
 | T0.7 | **Phi đọc `compare.py` từng dòng**, viết 5 dòng mô tả luồng; làm rõ hai chỗ lệch với báo cáo v1 (mapping check, ép thread = 1: SPEC 6.4) và quyết định bổ sung vào code v2 | Phi | P0 | 1.5 |
-| T0.8 | **Tạo `__init__.py` rỗng** trong `tests/experiment/`, `tests/model/`, `tests/serving/` (cây hiện không có ⇒ lệnh `discover` trong README bỏ qua 5 file test ở đó). Chạy `python -m unittest discover -s tests -p "test*.py" -v` **trước và sau** khi thêm, ghi số test baseline. Test nào đỏ lần đầu được discover thì chỉ ghi lại; sửa thiếu `import unittest` ở `test_experiment.py` | Phi | P0 | 1.5 |
+| ~~T0.8~~ | **Tạo `__init__.py` rỗng** trong `tests/experiment/`, `tests/model/`, `tests/serving/` (cây hiện không có ⇒ lệnh `discover` trong README bỏ qua 5 file test ở đó). Chạy `python -m unittest discover -s tests -p "test*.py" -v` **trước và sau** khi thêm, ghi số test baseline. Test nào đỏ lần đầu được discover thì chỉ ghi lại; sửa thiếu `import unittest` ở `test_experiment.py` | Phi | P0 | 1.5 |
 | E0.1 | **(Đã xác nhận: Evaluation chưa có test nào)** tạo `tests/eval_methods/` (kèm `__init__.py`, `ROOT_DIR = TEST_DIR/../..`) và viết test mô tả hành vi hiện tại của `StratifiedSplit`/`BaseMethod`/`Recall`/`NDCG`/`ranking_eval` trên `tests/data.txt` (ví dụ tay ở báo cáo v1 4.2.2, 4.2.3: Recall@3 = 1/3, NDCG@3 ≈ 0,29608) | Thái | P0 | 4 |
 
 **Xong khi:** lệnh unittest xanh trên `main`, golden có và xanh.
@@ -206,7 +206,7 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 
 | Phase | Trạng thái | Ghi chú |
 |---|---|---|
-| 0: Contract | ⬜ | |
+| 0: Contract | ⬜ | Trước: 36 tests -> Sau: 61 tests |
 | 1: Lõi | ⬜ | |
 | Tích hợp #1 | ⬜ | |
 | 2: Tính năng | ⬜ | |

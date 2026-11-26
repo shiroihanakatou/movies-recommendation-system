@@ -111,6 +111,31 @@ class TestApp(unittest.TestCase):
             with self.assertRaisesRegex(FileNotFoundError, "không tạo model file"):
                 app._train_and_load("/tmp")
 
+    def test_train_and_load_accepts_uirt_four_field_records(self):
+        """Kiểm tra _train_and_load chấp nhận bản ghi UIRT 4 trường (user, item, rating, ts)."""
+        uirt_data = [
+            ("u1", "i1", 4.0, 964982703),
+            ("u2", "i2", 5.0, 964982800),
+        ]
+        app = App(
+            data=uirt_data,
+            model=FakeModel(),
+            eval_method=FakeEvalMethod(),
+            item_metadata={
+                "1": {"title": "Toy Story (1995)"},
+                "2": {"title": "Jumanji (1995)"},
+            },
+            input_fn=lambda _: "q",
+            output_fn=lambda _: None,
+        )
+
+        # Mock Experiment để bỏ qua bước train/save thật; nếu validation qua được,
+        # Recommender.load(cache_dir) sẽ chạy tiếp và ném FileNotFoundError do thư mục tạm rỗng.
+        with patch("implement.serving.app.Experiment") as mock_exp_cls:
+            with self.assertRaises(FileNotFoundError):
+                app._train_and_load(cache_dir="/tmp")
+            mock_exp_cls.return_value.run.assert_called_once()
+
     def test_invalid_configuration_is_rejected(self):
         with self.assertRaises(TypeError):
             App([], FakeModel(), FakeEvalMethod(), input_fn=None)

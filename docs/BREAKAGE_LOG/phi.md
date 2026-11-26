@@ -5,15 +5,23 @@
 ---
 
 ### BRK-4 — `App._train_and_load` từ chối bản ghi dữ liệu 4 trường (`UIRT`)
-- **Trạng thái:** Chưa gặp
-- **Ngày / người ghi:**
-- **Thay đổi gây ra:**
-- **Test làm lộ lỗi & Traceback:** *(tên test + dòng lỗi; viết test đỏ trước khi sửa)*
-- **Cái gì vỡ:** *(test/hàm/kết quả)*
+- **Trạng thái:** Đã gặp
+- **Ngày / người ghi:** 26/11/2026 - Lê Thanh Phi
+- **Thay đổi gây ra:** Truyền danh sách tương tác định dạng `UIRT` gồm 4 trường `(user_id, item_id, rating, timestamp)` vào `App` phục vụ `TemporalSplit`.
+- **Test làm lộ lỗi & Traceback:** `TestApp.test_train_and_load_accepts_uirt_four_field_records`.
+```
+  Traceback (most recent call last):
+    File "/home/shiroihana/Projects/movies-recommendation-system/tests/serving/test_app.py", line 136, in test_train_and_load_accepts_uirt_four_field_records
+        app._train_and_load(cache_dir="/tmp")
+    File "/home/shiroihana/Projects/movies-recommendation-system/implement/serving/app.py", line 62, in _train_and_load
+        raise ValueError("Mỗi bản ghi trong data phải có dạng (user, item, rating).")
+    ValueError: Mỗi bản ghi trong data phải có dạng (user, item, rating).
+```
+- **Cái gì vỡ:** Phương thức `App._train_and_load` ném `ValueError` ngay bước kiểm tra dữ liệu đầu vào trước khi gọi `Experiment`.
 - **Nguyên nhân gốc:** `App._train_and_load` kiểm tra cứng `len(record) != 3` (tầng Service biết quá nhiều về cấu trúc bản ghi dữ liệu thô).
-- **Nguyên tắc SOLID/OOP liên quan:** DIP / Encapsulation
-- **Cách sửa:**
-- **Nếu thiết kế lại v1 thì sẽ làm gì:**
+- **Nguyên tắc SOLID/OOP liên quan:** Dependency Inversion Principle (DIP) & Encapsulation - tầng Service biết và kiểm tra quá sâu cấu trúc bản ghi thô thay vì ủy quyền hoàn toàn việc xác thực định dạng cho tầng Data/Evaluation.
+- **Cách sửa:** Nới điều kiện kiểm tra độ dài bản ghi trong `App._train_and_load` sang chấp nhận 3 hoặc 4 trường (`len(record) not in (3, 4)`), đồng thời giữ nguyên từ khóa `"dạng"` trong thông báo ngoại lệ để tương thích test cũ.
+- **Nếu thiết kế lại v1 thì sẽ làm gì:** Không truyền data thô vào App để kiểm tra lại, vì `eval_method` đã đóng gói sẵn `train_set` và `test_set` sau khi `Reader` và `BaseMethod` xác thực.
 - **Commit / PR:**
 
 ---

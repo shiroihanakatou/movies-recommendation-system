@@ -100,9 +100,9 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 
 | ID | Việc | P | h |
 |---|---|---|---|
-| S1.1 | `App._train_and_load` chấp nhận bản ghi 3 hoặc 4 trường (BRK-4); giữ chữ "dạng" trong thông báo; test 4 trường bằng `patch("implement.serving.app.Experiment")` (SPEC 6.1) | P0 | 1.5 |
-| S1.2 | ~~Test user lạ / `k` sai~~ **đã có sẵn** trong `test_app.py`, không làm | | 0 |
-| S1.5 | `tests/test_package_imports.py`: `import implement` và `assert hasattr(implement, "Experiment")` (khóa `try/except` nuốt lỗi ở `implement/__init__.py`); sau khi có registry thì kiểm import được `MODEL_REGISTRY`, `SPLIT_REGISTRY` | Phi | P1 | 0.5 |
+| ~~S1.1~~ | `App._train_and_load` chấp nhận bản ghi 3 hoặc 4 trường (BRK-4); giữ chữ "dạng" trong thông báo; test 4 trường bằng `patch("implement.serving.app.Experiment")` (SPEC 6.1) | P0 | 1.5 |
+| ~~S1.2~~ | ~~Test user lạ / `k` sai~~ **đã có sẵn** trong `test_app.py`, không làm | | 0 |
+| ~~S1.5~~ | `tests/test_package_imports.py`: `import implement` và `assert hasattr(implement, "Experiment")` (khóa `try/except` nuốt lỗi ở `implement/__init__.py`); sau khi có registry thì kiểm import được `MODEL_REGISTRY`, `SPLIT_REGISTRY` | P1 | 0.5 |
 | S1.3 | Review PR cả nhóm (~1 giờ/ngày); Ghi BRK-4 và BRK-12 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phi.md | P0 | 5 |
 | S1.4 | **Tích hợp #1:** merge hết, full test + `python main.py` (chế độ v1) không đổi hành vi | P0 | 2 |
 

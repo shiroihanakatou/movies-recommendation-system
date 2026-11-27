@@ -65,7 +65,7 @@ class PopularityRecommender(Recommender):
                i_indices = np.asarray(i_indices, dtype = np.int64)
 
                if self.mode == "count":
-                    self.item_counts = np.bicount(i_indices, minlength = self.num_items)
+                    self.item_counts = np.bincount(i_indices, minlength = self.num_items)
 
                else:
                     pos_mask = np.asarray(ratings) >= 4.0

@@ -80,6 +80,53 @@ class TestDataset(unittest.TestCase):
 
                 self.assertNotIn(neg, watched)
 
+    def test_init_stores_timestamps_and_has_timestamps(self):
+        ts_input = [100, 200, 300, 400, 500]
+        ds = Dataset(
+            num_users=self.dataset.num_users,
+            num_items=self.dataset.num_items,
+            uid_map=self.dataset.uid_map,
+            iid_map=self.dataset.iid_map,
+            uir_tuple=self.dataset.uir_tuple,
+            timestamps=ts_input,
+            seed=3010,
+        )
+        self.assertTrue(ds.has_timestamps)
+        self.assertEqual(ds.timestamps.dtype, np.int64)
+        self.assertTrue(np.array_equal(ds.timestamps, np.array(ts_input, dtype=np.int64)))
 
+    def test_init_timestamps_length_mismatch_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            Dataset(
+                num_users=self.dataset.num_users,
+                num_items=self.dataset.num_items,
+                uid_map=self.dataset.uid_map,
+                iid_map=self.dataset.iid_map,
+                uir_tuple=self.dataset.uir_tuple,
+                timestamps=[100, 200],
+                seed=3010,
+            )
+
+
+    def test_from_uirt(self):
+        """Dataset.from_uirt tạo uir_tuple 3 mảng và timestamps int64 thẳng hàng"""
+        uirt_data = [
+            ("u1", "i1", 4.0, 300),
+            ("u1", "i2", 3.0, 100),
+            ("u2", "i1", 5.0, 10),
+        ]
+        ds = Dataset.from_uirt(uirt_data, seed=42)
+        self.assertTrue(ds.has_timestamps)
+        self.assertEqual(ds.num_users, 2)
+        self.assertEqual(ds.num_items, 2)
+        self.assertEqual(ds.num_ratings, 3)
+        self.assertEqual(ds.timestamps.dtype, np.int64)
+        self.assertTrue(np.array_equal(ds.timestamps, np.array([300, 100, 10], dtype=np.int64)))
+        self.assertEqual(len(ds.uir_tuple), 3)
+
+    def test_from_uirt_rejects_3_tuple(self):
+        """Dataset.from_uirt nhận phần tử 3 trường phải ném ValueError"""
+        with self.assertRaises(ValueError):
+            Dataset.from_uirt([("u1", "i1", 4.0)])
 if __name__ == "__main__":
     unittest.main()

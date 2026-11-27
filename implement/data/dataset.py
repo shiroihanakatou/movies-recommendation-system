@@ -12,7 +12,7 @@ class Dataset:
         uid_map: dict,
         iid_map: dict,
         uir_tuple: tuple,
-        timestamps: tuple = None,
+        timestamps: np.ndarray = None,
         seed: int = None,
     ):
         self.num_users = num_users
@@ -23,7 +23,15 @@ class Dataset:
         self.seed = seed
         self.rng = get_rng(seed)
         self.num_ratings = len(uir_tuple[0])
-
+        self.timestamps = None if timestamps is None else np.asarray(timestamps, dtype=np.int64)
+        if self.timestamps is not None and len(self.timestamps) != self.num_ratings:
+            raise ValueError(
+                f"Đồ dài timestamp ({len(self.timestamps)}) phải bằng num_ratings ({self.num_ratings})"
+            )
+    @property
+    def has_timestamps(self) -> bool:
+        """Kiểm tra Dataset có lưu kèm timestamp hay không"""
+        return self.timestamps is not None
     
     @property
     def user_ids(self) -> list:
@@ -69,6 +77,43 @@ class Dataset:
             iid_map=iid_map,
             uir_tuple=uir_tuple,
             seed=seed,
+        )
+    @classmethod
+    def from_uirt(cls, data: list, seed: int = None):
+        uid_map = {}
+        iid_map = {}
+        u_list, i_list, r_list, t_list = [], [], [], []
+
+        for row in data:
+            if len(row) != 4:
+                raise ValueError(f"Mỗi bản ghi UIRT phải có đúng 4 trường, nhận dược {len(row)}")
+            uid, iid, rating, ts = row
+            if uid not in uid_map:
+                uid_map[uid] = len(uid_map)
+            if iid not in iid_map:
+                iid_map[iid] = len(iid_map)
+            u_list.append(uid_map[uid])
+            i_list.append(iid_map[iid])
+            r_list.append(rating)
+            t_list.append(ts)
+
+        uir_tuple = (
+            np.array(u_list, dtype=np.int32),
+            np.array(i_list, dtype=np.int32),
+            np.array(r_list, dtype=np.float32),
+        )
+
+        timestamps = np.array(t_list, dtype=np.int64)
+
+        return cls(
+            num_users = len(uid_map),
+            num_items = len(iid_map),
+            uid_map = uid_map,
+            iid_map = iid_map,
+            uir_tuple = uir_tuple,
+            timestamps = timestamps,
+            seed = seed,
+
         )
 
     @property

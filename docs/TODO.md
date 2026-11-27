@@ -90,11 +90,11 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 
 | ID | Việc | P | h |
 |---|---|---|---|
-| M1.1 | Tạo `models/popularity/recom_popularity.py` (SPEC 5.2) và `models/popularity/__init__.py` một dòng theo mẫu `models/mf/__init__.py`; tạm đặt `predicts_rating = False` ngay trong lớp con | P0 | 3 |
-| M1.2 | Test Popularity theo checklist SPEC 5.2, đặt ở `tests/model/test_popularity.py`, mẫu theo `test_recommender.py` | P0 | 3 |
-| M1.3 | `Recommender`: thuộc tính `predicts_rating` + guard trong `rate()` (SPEC 5.1; nhớ **thụt lề 5 dấu cách**) | P0 | 1.5 |
-| M1.4 | `Recommender.rank()` tie-break ổn định bằng `lexsort`; viết test hòa điểm; chạy lại golden MF; ghi BRK-5 (và BRK-6 ở M1.5) kèm traceback test đỏ vào docs/BREAKAGE_LOG/hung.md | P0 | 3 |
-| M1.5 | `fit()` dùng `getattr`/tính từ `uir_tuple` khi thiếu `min/max/global_mean`; **giữ kiểm tra rỗng chạy trước** (`DummyEmptyDataset` không có `uir_tuple`); ghi BRK-6 | P1 | 1.5 |
+| ~~M1.1~~ | Tạo `models/popularity/recom_popularity.py` (SPEC 5.2) và `models/popularity/__init__.py` một dòng theo mẫu `models/mf/__init__.py`; tạm đặt `predicts_rating = False` ngay trong lớp con | P0 | 3 |
+| ~~M1.2~~ | Test Popularity theo checklist SPEC 5.2, đặt ở `tests/model/test_popularity.py`, mẫu theo `test_recommender.py` | P0 | 3 |
+| ~~M1.3~~ | `Recommender`: thuộc tính `predicts_rating` + guard trong `rate()` (SPEC 5.1; nhớ **thụt lề 5 dấu cách**) | P0 | 1.5 |
+| ~~M1.4~~ | `Recommender.rank()` tie-break ổn định bằng `lexsort`; viết test hòa điểm; chạy lại golden MF; ghi BRK-5 (và BRK-6 ở M1.5) kèm traceback test đỏ vào docs/BREAKAGE_LOG/hung.md | P0 | 3 |
+| ~~M1.5~~ | `fit()` dùng `getattr`/tính từ `uir_tuple` khi thiếu `min/max/global_mean`; **giữ kiểm tra rỗng chạy trước** (`DummyEmptyDataset` không có `uir_tuple`); ghi BRK-6 | P1 | 1.5 |
 
 **Phi (Service)**
 

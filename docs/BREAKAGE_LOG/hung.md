@@ -5,12 +5,19 @@
 ---
 
 ### BRK-5 — `Recommender.rank` không ổn định khi hòa điểm (`argpartition` vs `argsort`)
-- **Trạng thái:** Chưa gặp
+- **Trạng thái:** Đã sửa
 - **Ngày / người ghi:** 24/11/2026 - Đình Hưng
 - **Thay đổi gây ra:** Bổ sung mô hình xếp hạng không cá nhân hóa `PopularityRecommender`. Với tập dữ liệu thưa, nhiều bộ phim có số lượt xem (hoặc số lượt đánh giá tích cực) bằng nhau tuyệt đối.
-- **Test làm lộ lỗi & Traceback:** 
-     - Viết test trong `tests/model/test_popularity.py`: gọi `model.rank(user_idx=0, k=5)` nhiều lần hoặc so sánh giữa hai lần gọi khi các item có điểm số bằng nhau.
-     - *Hành vi lộ lỗi:* `np.argpartition` đưa ra tập Top-K không cố định (phụ thuộc vào cách cài đặt nội bộ của NumPy / thứ tự ban đầu trong bộ nhớ), dẫn đến 2 lần gọi `recommend()` cùng input cho ra output khác nhau.
+- **Test làm lộ lỗi & Traceback:** `tests/model/test_recommender.py::test_rank_tie_break_prefers_smaller_position`
+     ```text
+     FAIL: test_rank_tie_break_prefers_smaller_position
+     File "tests/model/test_recommender.py", line 237, in test_rank_tie_break_prefers_smaller_position
+          np.testing.assert_array_equal(ranked_all, np.array([0, 1, 2]))
+     ... (numpy testing internal frames) ...
+     AssertionError: Arrays are not equal (Mismatched elements: 2 / 3)
+     ACTUAL: array([2, 1, 0])
+     DESIRED: array([0, 1, 2])
+     ```
 - **Cái gì vỡ:** Tính tất định (Determinism) của hệ thống gợi ý. Một bài toán khuyến nghị chuẩn bắt buộc: *cùng input $\rightarrow$ cùng output*.
 - **Nguyên nhân gốc:**
      - Trong v1 với mô hình `MF`, điểm dự đoán là số thực liên tục $\hat{r}_{ui} \in \mathbb{R}$ tính từ tích vô hướng vector ma trận thực, xác suất hòa điểm là cực kỳ thấp ($< 10^{-6}$). Vì vậy, v1 đã chọn dùng `np.argpartition` để tối ưu $O(N + K \log K)$ mà không tính đến bài toán hòa điểm (tie-break).
@@ -34,34 +41,25 @@
 ---
 
 ### BRK-6 — `Recommender.fit` và `rate` giả định mọi mô hình đều dự đoán explicit rating
-- **Trạng thái:** Chưa gặp
+- **Trạng thái:** Đã sửa
 - **Ngày / người ghi:** 24/11/2026 - Đình Hưng
 - **Thay đổi gây ra:** Bổ sung mô hình chỉ làm nhiệm vụ xếp hạng (Non-rating / Ranking-only model) như `PopularityRecommender` (hoặc `ItemKNN`).
-- **Test làm lộ lỗi & Traceback:** 
-     - Viết test gọi `rate()` trên mô hình chỉ xếp hạng trong `tests/model/test_popularity.py`:
-     ```python
-     model = PopularityRecommender()
-     model.fit(self.dataset)
-     model.rate(user_idx=0, item_idx=1)
-     ```
-     - *Traceback v1:*
+- **Test làm lộ lỗi & Traceback:**
+     - *Nhánh `rate()` (`tests/model/test_popularity.py::test_rate_raises_not_implemented_error`):*
      ```text
-     Traceback (most recent call last):
-          File "tests/model/test_popularity.py", line 52, in test_popularity_rate_unsupported
-          rate_pred = model.rate(0, 1)
-          File "implement/models/recommender.py", line 385, in rate
-          rating_pred = clip(rating_pred, self.min_rating, self.max_rating)
-          File "implement/models/recommender.py", line 57, in clip
-          return np.clip(values, min_val, max_val)
-     TypeError: '<' not supported between instances of 'float' and 'NoneType'
+     FAIL: test_rate_raises_not_implemented_error
+          File "tests/model/test_popularity.py", line 175, in test_rate_raises_not_implemented_error
+          with self.assertRaises(NotImplementedError):
+     AssertionError: NotImplementedError not raised
      ```
-     *(Hoặc nếu dataset có `min_rating/max_rating`, `clip()` sẽ ép một giá trị đếm số lượt xem, ví dụ 150 lượt, về giá trị cận trên 5.0 sao — hoàn toàn sai lệch ngữ nghĩa của hệ thống).*
-     - Test thứ 2: Gọi `model.fit(custom_dataset)` khi dataset không có các thuộc tính rating:
+     - *Nhánh `fit()` (`tests/model/test_recommender.py::test_fit_works_without_precomputed_rating_metadata`):*
      ```text
-     Traceback (most recent call last):
+     ERROR: test_fit_works_without_precomputed_rating_metadata
+          File "tests/model/test_recommender.py", line 248, in test_fit_works_without_precomputed_rating_metadata
+          model.fit(raw_dataset)
           File "implement/models/recommender.py", line 295, in fit
           self.min_rating = train_set.min_rating
-     AttributeError: 'Dataset' object has no attribute 'min_rating'
+     AttributeError: 'Dataset' object has no attribute 'min_rating'. Did you mean: 'num_ratings'?
      ```
 - **Cái gì vỡ:** 
      - Phương thức `rate()` của model chỉ xếp hạng trả về kết quả sai lệch ngữ nghĩa (gán nhãn điểm rating giả mạo từ số đếm tương tác).

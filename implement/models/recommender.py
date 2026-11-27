@@ -160,6 +160,7 @@ class Recommender:
      global_mean: float
           Trung bình của tất cả điểm đánh giá trong tập train
      """
+     predicts_rating = True
 
      def __init__(self, name, trainable=True, verbose=False):
           self.name = name
@@ -292,9 +293,25 @@ class Recommender:
           self.num_items = train_set.num_items
           self.uid_map = train_set.uid_map
           self.iid_map = train_set.iid_map
-          self.min_rating = train_set.min_rating
-          self.max_rating = train_set.max_rating
-          self.global_mean = train_set.global_mean
+
+          self.min_rating = getattr(train_set, "min_rating", None)
+          self.max_rating = getattr(train_set, "max_rating", None)
+          self.global_mean = getattr(train_set, "global_mean", None)
+
+          if (
+               (self.min_rating is None or self.max_rating is None or self.global_mean is None)
+               and hasattr(train_set, "uir_tuple")
+               and len(train_set.uir_tuple) >= 3
+               and len(train_set.uir_tuple[2]) > 0
+          ):
+               ratings = np.asarray(train_set.uir_tuple[2], dtype=np.float64)
+
+               if self.min_rating is None:
+                    self.min_rating = float(np.min(ratings))
+               if self.max_rating is None:
+                    self.max_rating = float(np.max(ratings))
+               if self.global_mean is None:
+                    self.global_mean = float(np.mean(ratings))
 
           #Lưu tham chiếu đến train_set và val_set
           self.train_set = train_set
@@ -375,6 +392,10 @@ class Recommender:
           """
           self._check_is_fitted()
 
+          if not self.predicts_rating:
+               raise NotImplementedError(
+                    f"Mô hình {self.name} chỉ hỗ trợ ranking, không hỗ trợ rating"
+               )
           try:
                rating_pred = self.score(user_idx, item_idx)
           except ScoreException:
@@ -430,16 +451,12 @@ class Recommender:
 
           item_scores = all_item_scores[item_indices]
 
-          #Sắp xếp items theo điểm giảm dần
+          #Sắp xếp items theo điểm giảm dần; cùng điểm ưu tiên vị trí nhỏ hơn
+          order = np.lexsort((np.arange(len(item_scores)), -item_scores))
           if k != -1 and k < len(item_scores):
-               partition_idx = np.argpartition(item_scores, -k)
-               top_k_idx = partition_idx[-k:]
-
-               sorted_top_k = top_k_idx[np.argsort(item_scores[top_k_idx])[::-1]]
-               ranked_items = item_indices[sorted_top_k]
-
+               ranked_items = item_indices[order[:k]]
           else:
-               ranked_items = item_indices[np.argsort(item_scores)[::-1]]
+               ranked_items = item_indices[order]
 
           return ranked_items, item_scores
 

@@ -64,13 +64,13 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 
 | ID | Việc | P | h |
 |---|---|---|---|
-| ~D1.0~ | Tạo fixture `tests/data_uirt.txt` đúng nội dung SPEC phụ lục B | P0 | 0.5 |
-| ~D1.1~ | `Reader.read(fmt="UIRT")`: đọc cột 4, `DataFormatError` khi thiếu/sai (SPEC 3.1) | P0 | 2 |
-| ~D1.2~ | Sửa `Reader._filter` giữ timestamp (BRK-1); **viết test UIRT + `bin_threshold` trước, thấy đỏ rồi mới sửa** | P0 | 1.5 |
-| ~D1.3~ | `Dataset.from_uirt`; **lưu** `timestamps` (tham số đã có sẵn nhưng đang bị bỏ qua, BRK-10), validate độ dài, `has_timestamps` (SPEC 3.3) | P0 | 3 |
-| ~D1.4~ | `movielens.load_feedback(..., fmt="UIRT")` | P0 | 0.5 |
-| ~D1.5~ | Test Data theo checklist SPEC 3.4 (kể cả slow 100.836 dòng, **thêm test `DataFormatError`/`EmptyDataError` mà `test_reader` import nhưng chưa dùng**) | P0 | 3.5 |
-| ~D1.6~ | Ghi BRK-1 và BRK-10 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phat.md | P0 | 0.5 |
+| ~~D1.0~~ | Tạo fixture `tests/data_uirt.txt` đúng nội dung SPEC phụ lục B | P0 | 0.5 |
+| ~~D1.1~~ | `Reader.read(fmt="UIRT")`: đọc cột 4, `DataFormatError` khi thiếu/sai (SPEC 3.1) | P0 | 2 |
+| ~~D1.2~~ | Sửa `Reader._filter` giữ timestamp (BRK-1); **viết test UIRT + `bin_threshold` trước, thấy đỏ rồi mới sửa** | P0 | 1.5 |
+| ~~D1.3~~ | `Dataset.from_uirt`; **lưu** `timestamps` (tham số đã có sẵn nhưng đang bị bỏ qua, BRK-10), validate độ dài, `has_timestamps` (SPEC 3.3) | P0 | 3 |
+| ~~D1.4~~ | `movielens.load_feedback(..., fmt="UIRT")` | P0 | 0.5 |
+| ~~D1.5~~ | Test Data theo checklist SPEC 3.4 (kể cả slow 100.836 dòng, **thêm test `DataFormatError`/`EmptyDataError` mà `test_reader` import nhưng chưa dùng**) | P0 | 3.5 |
+| ~~D1.6~~ | Ghi BRK-1 và BRK-10 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phat.md | P0 | 0.5 |
 | | **Merge D1.1-D1.5 trước 27/11** để mở khóa Thái và Phi | | |
 
 **Thái (Evaluation)**

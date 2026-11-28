@@ -59,15 +59,34 @@ class Reader:
 
                 if len(tokens) < 3:
                     raise DataFormatError(f"Thiếu cột dữ liệu(cần ít nhất 3 cột)", line_num = line_idx, line_content = line)
-
+###
+                if fmt == "UIRT" and len(tokens) < 4:
+                    raise DataFormatError(
+                        "Thiếu cột dữ liệu (cần ít nhất 4 cột cho định dạng UIRT)",
+                        line_num=line_idx,
+                        line_content=line,
+    )
+                
                 uid, iid, raw_rating = tokens[0], tokens[1], tokens[2]
 
                 try:
                     rating = float(raw_rating)
                 except ValueError:
                     raise DataFormatError(f"Rating: {raw_rating} không phải là 1 số hợp lệ", line_num = line_idx, line_content = line)
-                
-                record.append((uid, iid, rating))
+###
+                if fmt == "UIRT":
+                    raw_ts = tokens[3]
+                    try:
+                        ts = int(float(raw_ts))
+                    except ValueError:
+                        raise DataFormatError(
+                            f"Timestamp: {raw_ts} không phải là 1 số hợp lệ",
+                            line_num=line_idx,
+                            line_content=line,
+                        )
+                    record.append((uid, iid, rating, ts))
+                else:
+                    record.append((uid, iid, rating))
 
         if not record:
             raise EmptyDataError(f"file {fpath} không có dữ liệu hợp lệ")
@@ -82,11 +101,10 @@ class Reader:
         #1. Nhị phân hóa nếu bin_threshold khác None
         if self.bin_threshold is not None:
             new_tuples = []
-            for u, i, r in tuples:
-                bin_r = 1.0 if r >= self.bin_threshold else 0.0
-                new_tuples.append((u, i, bin_r))
+            for t in tuples:
+                bin_r = 1.0 if t[2] >= self.bin_threshold else 0.0
+                new_tuples.append(((t[0],t[1],bin_r))+tuple(t[3:]))
             tuples = new_tuples
-
         if self.min_user_freq > 1 or self.min_item_freq > 1:
             user_counts = Counter(t[0] for t in tuples)
             item_counts = Counter(t[1] for t in tuples)

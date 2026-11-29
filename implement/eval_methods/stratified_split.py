@@ -24,10 +24,10 @@ class StratifiedSplit(BaseMethod):
         """Chia theo user; giữ ít nhất một tương tác của mỗi user trong train."""
         interactions = list(interactions)
         group={}
-        self._validate_records(interactions)
+        self._validate_records(interactions,n_fields=3)
 
         for row in interactions:
-            user_id, item_id, rating = row
+            user_id= row[0]
             if user_id not in group:
                 group[user_id] = []
             group[user_id].append(row)

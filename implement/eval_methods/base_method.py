@@ -280,14 +280,14 @@ class BaseMethod:
         return Result(model.name, result["averages"], metric_user_results), None
 
 
-def ranking_eval(model, metrics, train_set, test_set, val_set=None, rating_threshold=4.0, exclude_unknowns=True, verbose=False):
+def ranking_eval(model, metrics, train_set, test_set, val_set=None, rating_threshold=4.0, exclude_unknowns=True, verbose=False,return_diagnostics=False):
     """Đánh giá model đã fit; trả kết quả theo thứ tự metrics."""
     if val_set is not None:
         raise ValueError("This baseline only supports train and test")
     method = BaseMethod(rating_threshold=rating_threshold, exclude_unknowns=exclude_unknowns)
     metrics = tuple(metrics)
     if not metrics:
-        return [], []
+        return [], [] if not return_diagnostics else [], [], {}
     metrics = method._validate_metrics(metrics)
     result = method._evaluate(model, train_set, test_set, metrics)
     avg_results = []
@@ -298,4 +298,4 @@ def ranking_eval(model, metrics, train_set, test_set, val_set=None, rating_thres
         for user_id, selected in result["per_user"].items():
             scores[user_id] = selected[metric.name]
         user_results.append(scores)
-    return avg_results, user_results
+    return avg_results, user_results if not return_diagnostics else avg_results, user_results, result["diagnostics"]

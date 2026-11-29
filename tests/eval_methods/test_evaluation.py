@@ -194,9 +194,11 @@ class TestBaseMethod(FixtureCase):
                 BaseMethod().build([row], self.test)
 
     def test_current_configuration_restrictions(self):
-        for kwargs in ({"fmt": "UIRT"}, {"exclude_unknowns": False}, {"rating_threshold": True}, {"rating_threshold": float("nan")}, {"rating_threshold": float("inf")}):
+        for kwargs in ({"fmt": "CSV"}, {"fmt": ""}, {"exclude_unknowns": False}, {"rating_threshold": True}, {"rating_threshold": float("nan")}, {"rating_threshold": float("inf")}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 BaseMethod(**kwargs)
+        # UIRT giờ hợp lệ (BRK-3 đã sửa).
+        BaseMethod(fmt="UIRT")
         with self.assertRaises(ValueError):
             self.method.build(self.train, self.test, val_data=[])
 

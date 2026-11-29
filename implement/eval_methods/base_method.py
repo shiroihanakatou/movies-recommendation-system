@@ -1,5 +1,5 @@
 from math import isfinite
-from numbers import Real
+from numbers import Real,Integral 
 
 import numpy as np
 
@@ -10,13 +10,14 @@ from ..experiment.result import Result
 
 class BaseMethod:
     def __init__(self, data=None, fmt="UIR", rating_threshold=4.0, seed=42, exclude_unknowns=True, verbose=False):
-        if fmt != "UIR":
-            raise ValueError("This baseline only supports UIR data")
+        if fmt not in  ("UIR","UIRT"):
+            raise ValueError("The input data format is not supported.")
         if not exclude_unknowns:
             raise ValueError("This baseline requires exclude_unknowns=True")
         if isinstance(rating_threshold, bool) or not isinstance(rating_threshold, Real) or not isfinite(rating_threshold):
             raise ValueError("Rating threshold must be a finite number")
         self.data = data
+        self.fmt = fmt
         self.seed = seed
         self.rating_threshold = float(rating_threshold)
         self.train_set = None
@@ -44,14 +45,14 @@ class BaseMethod:
 
         return metrics
 
-    def _validate_records(self, records):
+    def _validate_records(self, records, n_fields=3):
         visited = set()
 
         for row in records:
-            if not isinstance(row, (tuple, list)) or len(row) != 3:
-                raise ValueError("Each interaction must contain (user_id, item_id, rating)")
+            if not isinstance(row, (tuple, list)) or len(row) != n_fields:
+                raise ValueError(f"Each interaction must contain {n_fields} fields")
 
-            user_id, item_id, rating = row
+            user_id, item_id, rating = row[:3]
             pair = (user_id, item_id)
 
             try:
@@ -61,6 +62,10 @@ class BaseMethod:
 
             if isinstance(rating, bool) or not isinstance(rating, Real) or not isfinite(rating):
                 raise ValueError("Rating must be a finite number")
+
+            if n_fields > 3:
+                if isinstance(timestamp := row[3], bool) or not isinstance(timestamp, Integral):
+                    raise ValueError("Timestamp must be a finite number")
 
             if pair in visited:
                 raise ValueError("Duplicate user-item pair")
@@ -201,13 +206,15 @@ class BaseMethod:
             raise ValueError("This baseline only supports train and test")
         train = list(train_data)
         test = list(test_data)
-        train_pairs = self._validate_records(train)
-        test_pairs = self._validate_records(test)
+        
         if not train or not test:
             raise ValueError("Train and test must not be empty")
+        n_fields = len(train[0])
+        train_pairs = self._validate_records(train,n_fields)
+        test_pairs = self._validate_records(test,n_fields)
         if train_pairs & test_pairs:
             raise ValueError("Train and test must not overlap")
-        train_set = Dataset.from_uir(train, seed=self.seed)
+        train_set = Dataset.from_uir(train, seed=self.seed) if n_fields == 3 else Dataset.from_uirt(train, seed=self.seed)
         ratings = np.asarray(train_set.uir_tuple[2], dtype=float)
         train_set.min_rating = float(ratings.min())
         train_set.max_rating = float(ratings.max())
@@ -215,21 +222,45 @@ class BaseMethod:
         users = []
         items = []
         ratings = []
+        timestamps = []
 
-        for user_id, item_id, rating in test:
+        n_test=len(test)
+        for i in range(n_test):
+            user_id, item_id, rating = test[i][:3]
             if user_id not in train_set.uid_map or item_id not in train_set.iid_map:
                 continue
             users.append(train_set.uid_map[user_id])
             items.append(train_set.iid_map[item_id])
             ratings.append(rating)
+            if n_fields > 3:
+                timestamps.append(test[i][3] if n_fields > 3 else 0)
 
         if not ratings:
             raise ValueError("No known test interactions remain")
-
-        uir = (np.asarray(users, dtype=np.int32), np.asarray(items, dtype=np.int32), np.asarray(ratings, dtype=np.float32))
-        test_set = Dataset(train_set.num_users, train_set.num_items, train_set.uid_map, train_set.iid_map, uir, seed=self.seed)
+        uir = (
+            np.asarray(users, dtype=np.int32),
+            np.asarray(items, dtype=np.int32),
+            np.asarray(ratings, dtype=np.float32),
+        )
+        ts = np.asarray(timestamps, dtype=np.int64) if n_fields >= 4 else None
+        test_set = Dataset(
+            train_set.num_users, train_set.num_items,
+            train_set.uid_map, train_set.iid_map,
+            uir, timestamps=ts, seed=self.seed,
+        )
         self.train_set = train_set
         self.test_set = test_set
+        
+        #new v2 diagnostics
+        n_test_kept = len(ratings)
+        self.diagnostics.update({
+            "split_name": getattr(self, "split_name", "unknown"),
+            "n_interactions": len(train) + n_test,
+            "n_train": len(train),
+            "n_test_raw": n_test,
+            "n_test_kept": n_test_kept,
+            "n_unknown_dropped": n_test - n_test_kept,
+        })
         return self
 
     def evaluate(self, model, metrics, user_based=False, show_validation=True):
@@ -240,7 +271,7 @@ class BaseMethod:
         model.fit(self.train_set)
         model.transform(self.test_set)
         result = self._evaluate(model, self.train_set, self.test_set, metrics)
-        self.diagnostics = result["diagnostics"]
+        self.diagnostics.update(result["diagnostics"])
         metric_user_results = {}
         for metric in metrics:
             metric_user_results[metric.name] = {}

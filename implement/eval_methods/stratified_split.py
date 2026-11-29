@@ -24,7 +24,8 @@ class StratifiedSplit(BaseMethod):
         """Chia theo user; giữ ít nhất một tương tác của mỗi user trong train."""
         interactions = list(interactions)
         group={}
-        self._validate_records(interactions,n_fields=3)
+        n_fields = 3 if self.fmt == "UIR" else 4
+        self._validate_records(interactions, n_fields=n_fields)
 
         for row in interactions:
             user_id= row[0]

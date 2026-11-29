@@ -209,7 +209,7 @@ class BaseMethod:
         
         if not train or not test:
             raise ValueError("Train and test must not be empty")
-        n_fields = len(train[0])
+        n_fields = n_fields = 3 if self.fmt == "UIR" else 4
         train_pairs = self._validate_records(train,n_fields)
         test_pairs = self._validate_records(test,n_fields)
         if train_pairs & test_pairs:
@@ -287,7 +287,7 @@ def ranking_eval(model, metrics, train_set, test_set, val_set=None, rating_thres
     method = BaseMethod(rating_threshold=rating_threshold, exclude_unknowns=exclude_unknowns)
     metrics = tuple(metrics)
     if not metrics:
-        return [], [] if not return_diagnostics else [], [], {}
+        return ([], []) if not return_diagnostics else ([], [], {})
     metrics = method._validate_metrics(metrics)
     result = method._evaluate(model, train_set, test_set, metrics)
     avg_results = []
@@ -298,4 +298,4 @@ def ranking_eval(model, metrics, train_set, test_set, val_set=None, rating_thres
         for user_id, selected in result["per_user"].items():
             scores[user_id] = selected[metric.name]
         user_results.append(scores)
-    return avg_results, user_results if not return_diagnostics else avg_results, user_results, result["diagnostics"]
+    return (avg_results, user_results) if not return_diagnostics else (avg_results, user_results, result["diagnostics"])

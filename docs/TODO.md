@@ -117,8 +117,8 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 | M2.2 | Test `Experiment` với Popularity × 2 split | Hưng | P0 | 2 |
 | M2.3 | `ItemKNN` (SPEC 5.3, **nhớ giữ lịch sử user**, test `save→load→recommend`) | Hưng | **P2** | 8 |
 | M2.4 | Nếu bỏ ItemKNN: thay bằng `Popularity(mode="positive")` + test | Hưng | P1 | 2 |
-| S2.1 | `Experiment.run()` **nối** dòng `eval_method.diagnostics` vào chuỗi `output` (`print` vẫn đúng 1 lần; `getattr(..., None)`; không đổi kwargs `evaluate()`), không sửa `Result` + test mới (SPEC 6.3) | Phi | P1 | 1 |
-| S2.2 | Refactor `main.py` thành `main(argv)` + `argparse` (SPEC 6.2); không tham số = hành vi v1; Ghi BRK-4 và BRK-12 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phi.md | Phi | P0 | 3 |
+| ~~S2.1~~ | `Experiment.run()` **nối** dòng `eval_method.diagnostics` vào chuỗi `output` (`print` vẫn đúng 1 lần; `getattr(..., None)`; không đổi kwargs `evaluate()`), không sửa `Result` + test mới (SPEC 6.3) | Phi | P1 | 1 |
+| ~~S2.2~~ | Refactor `main.py` thành `main(argv)` + `argparse` (SPEC 6.2); không tham số = hành vi v1; Ghi BRK-4 và BRK-12 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phi.md | Phi | P0 | 3 |
 | S2.4 | Refactor `compare.py` (SPEC 6.4): registry, `--split/--models/--factors/--seeds/--out`, import Cornac lười, ép thread = 1 trước `import numpy`, mapping check trong `CornacModel.fit` | Phi | P0 | 5 |
 | S2.5 | Xuất CSV kèm diagnostics (dùng `ranking_eval(return_diagnostics=True)`); `.gitignore results/` | Phi | P0 | 2 |
 | D2.3 | `tests/test_compare.py`: chạy cấu hình rất nhỏ, CSV đủ cột; cũng là lúc Phát đọc hiểu `compare.py` | Phát | P1 | 2 |

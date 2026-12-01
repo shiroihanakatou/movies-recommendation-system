@@ -27,15 +27,25 @@
 ---
 
 ### BRK-12 — `main.py` và `compare.py` khóa cứng thuật toán `MF`, `StratifiedSplit` và định dạng `UIR`
-- **Trạng thái:** Chưa gặp
-- **Ngày / người ghi:**
-- **Thay đổi gây ra:**
-- **Test làm lộ lỗi & Traceback:** *(tên test + dòng lỗi; viết test đỏ trước khi sửa)*
-- **Cái gì vỡ:** *(test/hàm/kết quả)*
-- **Nguyên nhân gốc:** `main.py` và `compare.py` khởi tạo trực tiếp `MF`, `StratifiedSplit` và hard-code `fmt="UIR"`, khiến việc thêm model hoặc phương pháp chia mới bắt buộc phải sửa mã nguồn ở cả hai điểm chạy.
-- **Nguyên tắc SOLID/OOP liên quan:** OCP / DIP
-- **Cách sửa:**
-- **Nếu thiết kế lại v1 thì sẽ làm gì:**
+- **Trạng thái:** Đã gặp
+- **Ngày / người ghi:** 01/12/2026 — Lê Thanh Phi
+- **Thay đổi gây ra:** Bổ sung `TemporalSplit` (`UIRT`) và `PopularityRecommender` trong v2, yêu cầu cấu hình linh hoạt qua tham số dòng lệnh (`--split`, `--model`, `--seed`, `--factors`, `--test-size`).
+- **Test làm lộ lỗi & Traceback:**
+    - Test: `tests/test_main.py::TestMainCLI::test_main_entrypoint_supports_temporal_and_popularity`
+    - Traceback:
+    ```text
+    Traceback (most recent call last):
+        File "C:\Users\Dell\Desktop\projects\movies-recommendation-system\tests\test_main.py", line 24, in test_main_entrypoint_supports_temporal_and_popularity
+            from main import main
+    ImportError: cannot import name 'main' from 'main' (C:\Users\Dell\Desktop\projects\movies-recommendation-system\main.py)
+    ```
+- **Cái gì vỡ:** Không thể truyền cấu hình động hoặc gọi hàm khởi chạy có kiểm soát từ test/CLI; toàn bộ pipeline huấn luyện và vòng lặp `App.run()` tự động kích hoạt ngay khi `import main`.
+- **Nguyên nhân gốc:** `main.py` viết dạng script chạy thẳng ở cấp module, gắn cứng `MF`, `StratifiedSplit` và định dạng `fmt="UIR"`.
+- **Nguyên tắc SOLID/OOP liên quan:**
+  - **Open/Closed Principle (OCP):** Mỗi lần thêm mô hình (`Popularity`, `ItemKNN`) hoặc phương pháp chia (`TemporalSplit`) đều phải sửa trực tiếp mã nguồn khởi tạo tại `main.py`.
+  - **Dependency Inversion Principle (DIP):** Điểm khởi chạy cấp cao phụ thuộc trực tiếp vào các lớp cụ thể (`MF`, `StratifiedSplit`) thay vì các registry/factory trừu tượng.
+- **Cách sửa:** Đóng gói luồng điều phối vào `main(argv=None)` kèm `if __name__ == "__main__": main()`, sử dụng `argparse` và tra cứu qua `SPLIT_REGISTRY` / `build_model` (kèm fallback an toàn).
+- **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách cấu hình thành hàm `parse_args(argv)` và hàm khởi chạy `main(argv=None)` ngay từ đầu, không đặt logic thực thi I/O ở phạm vi toàn cục của module.
 - **Commit / PR:**
 
 ---

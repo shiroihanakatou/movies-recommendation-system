@@ -147,6 +147,38 @@ class TestExperiment(TestCase):
         self.assertNotIn("VALIDATION:", output)
         self.assertIn("TEST:", output)
 
+    def test_run_appends_eval_method_diagnostics_to_output(self):
+        # 1. Tạo fake eval_method có thuộc tính diagnostics (bắt chước fake trong file hiện tại)
+        fake_eval = FakeEvalMethod(val_set=None)  # hoặc khởi tạo class fake tương ứng trong file
+        fake_eval.diagnostics = {
+            "split_name": "temporal",
+            "n_train": 80,
+            "n_test_raw": 20,
+            "n_test_kept": 18,
+            "n_unknown_dropped": 2,
+            "evaluated_users": 10,
+        }
+
+        exp = Experiment(
+            eval_method=fake_eval,
+            models=[FakeModel("MF")],
+            metrics=[],
+            verbose=True,
+        )
+
+        with unittest.mock.patch("builtins.print") as mock_print:
+            exp.run()
+
+        # Bắt buộc vẫn chỉ gọi print đúng 1 lần
+        mock_print.assert_called_once()
+        printed_output = mock_print.call_args.args[0]
+
+        self.assertIn("TEST", printed_output)
+        self.assertIn("Diagnostics:", printed_output)
+        self.assertIn("split_name=temporal", printed_output)
+        self.assertIn("n_unknown_dropped=2", printed_output)
+        self.assertIn("evaluated_users=10", printed_output)
+
 
 if __name__ == "__main__":
     unittest.main()

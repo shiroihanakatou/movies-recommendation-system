@@ -72,4 +72,10 @@ class Experiment:
         if self._val_result is not None and self._val_result:
             output += "\nVALIDATION:\n{}".format(self._val_result)
         output += "\nTEST:\n{}".format(self._result)
+
+        diagnostics = getattr(self._eval_method, "diagnostics", None)
+        if isinstance(diagnostics, dict) and diagnostics:
+            diag_summary = ", ".join(f"{k}={v}" for k, v in diagnostics.items())
+            output += f"\nDiagnostics: {diag_summary}"
+
         print(output)

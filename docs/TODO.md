@@ -77,14 +77,14 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 
 | ID | Việc | P | h |
 |---|---|---|---|
-| E1.1 | `TemporalSplit.split()` thuần trên list tuple 4 phần tử (chưa cần Dataset); constructor theo mẫu `StratifiedSplit`: split + build ngay trong `__init__`, `data` bắt buộc, `seed: int = 42` (SPEC 4.3) | P0 | 4 |
-| E1.2 | Test bất biến của `TemporalSplit` trên dữ liệu nhỏ | P0 | 3 |
-| E1.3 | `BaseMethod.__init__` cho phép `UIRT`; `_validate_records(records, n_fields=3)`; `_validate()` giữ mặc định 3 (BRK-2, BRK-3, SPEC 4.1) | P0 | 3 |
-| E1.4 | `build()` nhận UIRT: `from_uirt`, gom `timestamps` cho test; test end-to-end nhỏ | P0 | 3 |
-| E1.5 | Diagnostics: `build()` ghi 6 khóa mới, `evaluate()` đổi sang `update` (BRK-7); test khóa cũ không đổi | P0 | 2 |
-| E1.6 | Ghi BRK-2, BRK-3, BRK-7, BRK-11 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/thai.md | P0 | 0.5 |
-| E1.7 | `ranking_eval(..., return_diagnostics=False)`: `True` ⇒ trả thêm `diagnostics` (BRK-11); test cả hai chế độ | P0 | 1.5 |
-| E1.8 | (P2) `StratifiedSplit.split` chấp nhận UIRT (`row[0], row[1]`), ghi BRK-9 | P2 | 1 |
+| ~~E1.1~~ | `TemporalSplit.split()` thuần trên list tuple 4 phần tử (chưa cần Dataset); constructor theo mẫu `StratifiedSplit`: split + build ngay trong `__init__`, `data` bắt buộc, `seed: int = 42` (SPEC 4.3) | P0 | 4 |
+| ~~E1.2~~ | Test bất biến của `TemporalSplit` trên dữ liệu nhỏ | P0 | 3 |
+| ~~E1.3~~ | `BaseMethod.__init__` cho phép `UIRT`; `_validate_records(records, n_fields=3)`; `_validate()` giữ mặc định 3 (BRK-2, BRK-3, SPEC 4.1) | P0 | 3 |
+| ~~E1.4~~ | `build()` nhận UIRT: `from_uirt`, gom `timestamps` cho test; test end-to-end nhỏ | P0 | 3 |
+| ~~E1.5~~ | Diagnostics: `build()` ghi 6 khóa mới, `evaluate()` đổi sang `update` (BRK-7); test khóa cũ không đổi | P0 | 2 |
+| ~~E1.6~~ | Ghi BRK-2, BRK-3, BRK-7, BRK-11 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/thai.md | P0 | 0.5 |
+| ~~E1.7~~ | `ranking_eval(..., return_diagnostics=False)`: `True` ⇒ trả thêm `diagnostics` (BRK-11); test cả hai chế độ | P0 | 1.5 |
+| ~~E1.8~~ | (P2) `StratifiedSplit.split` chấp nhận UIRT (`row[0], row[1]`), ghi BRK-9 | P2 | 1 |
 
 **Hưng (Model)**
 
@@ -103,7 +103,7 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 | ~~S1.1~~ | `App._train_and_load` chấp nhận bản ghi 3 hoặc 4 trường (BRK-4); giữ chữ "dạng" trong thông báo; test 4 trường bằng `patch("implement.serving.app.Experiment")` (SPEC 6.1) | P0 | 1.5 |
 | ~~S1.2~~ | ~~Test user lạ / `k` sai~~ **đã có sẵn** trong `test_app.py`, không làm | | 0 |
 | ~~S1.5~~ | `tests/test_package_imports.py`: `import implement` và `assert hasattr(implement, "Experiment")` (khóa `try/except` nuốt lỗi ở `implement/__init__.py`); sau khi có registry thì kiểm import được `MODEL_REGISTRY`, `SPLIT_REGISTRY` | P1 | 0.5 |
-| S1.3 | Review PR cả nhóm (~1 giờ/ngày); Ghi BRK-4 và BRK-12 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phi.md | P0 | 5 |
+| ~~S1.3~~ | Review PR cả nhóm (~1 giờ/ngày); Ghi BRK-4 và BRK-12 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phi.md | P0 | 5 |
 | S1.4 | **Tích hợp #1:** merge hết, full test + `python main.py` (chế độ v1) không đổi hành vi | P0 | 2 |
 
 ### Phase 2 (30/11-03/12)
@@ -206,9 +206,9 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 
 | Phase | Trạng thái | Ghi chú |
 |---|---|---|
-| 0: Contract | ⬜ | Trước: 36 tests -> Sau: 61 tests |
-| 1: Lõi | ⬜ | |
-| Tích hợp #1 | ⬜ | |
+| 0: Contract | ✅ | Trước: 36 tests -> Sau: 61 tests |
+| 1: Lõi | ✅ | |
+| Tích hợp #1 | ✅ | |
 | 2: Tính năng | ⬜ | |
 | Tích hợp #2 | ⬜ | |
 | 3: Thí nghiệm | ⬜ | |

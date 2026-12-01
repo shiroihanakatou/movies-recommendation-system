@@ -6,6 +6,7 @@ from .base_method import BaseMethod
 
 
 class StratifiedSplit(BaseMethod):
+    split_name = "stratified"
     def __init__(self, data, test_size: float = 0.2, seed: int = 42, rating_threshold: float = 4.0, fmt="UIR", exclude_unknowns=True, verbose=False):
         super().__init__(data=data, fmt=fmt, rating_threshold=rating_threshold, seed=seed, exclude_unknowns=exclude_unknowns, verbose=verbose)
         if isinstance(test_size, bool) or not isinstance(test_size, Real) or not isfinite(test_size) or not 0 < test_size < 1:
@@ -23,10 +24,11 @@ class StratifiedSplit(BaseMethod):
         """Chia theo user; giữ ít nhất một tương tác của mỗi user trong train."""
         interactions = list(interactions)
         group={}
-        self._validate_records(interactions)
+        n_fields = 3 if self.fmt == "UIR" else 4
+        self._validate_records(interactions, n_fields=n_fields)
 
         for row in interactions:
-            user_id, item_id, rating = row
+            user_id= row[0]
             if user_id not in group:
                 group[user_id] = []
             group[user_id].append(row)

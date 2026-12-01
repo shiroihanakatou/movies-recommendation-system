@@ -29,3 +29,4 @@ main.*
 # Scratch directory
 scratch/
 
+experiment_outputs/

@@ -113,7 +113,7 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 | E2.1 | Ghép `TemporalSplit` với `build()` thật: `load_feedback(UIRT)` → split → build → `MF.fit` → evaluate | Thái | P0 | 4 |
 | E2.2 | `SPLIT_REGISTRY`; thuộc tính lớp `split_name`; export `TemporalSplit`, `SPLIT_REGISTRY` trong `eval_methods/__init__.py` (import + `__all__`) | Thái | P0 | 1 |
 | E2.3 | Chạy thử, ghi số `n_unknown_dropped`, `evaluated_users` của temporal split cho báo cáo | Thái | P0 | 1.5 |
-| M2.1 | `MODEL_REGISTRY` + `build_model()`; chú ý import vòng | Hưng | P0 | 1.5 |
+| ~~M2.1~~ | `MODEL_REGISTRY` + `build_model()`; chú ý import vòng | Hưng | P0 | 1.5 |
 | M2.2 | Test `Experiment` với Popularity × 2 split | Hưng | P0 | 2 |
 | M2.3 | `ItemKNN` (SPEC 5.3, **nhớ giữ lịch sử user**, test `save→load→recommend`) | Hưng | **P2** | 8 |
 | M2.4 | Nếu bỏ ItemKNN: thay bằng `Popularity(mode="positive")` + test | Hưng | P1 | 2 |

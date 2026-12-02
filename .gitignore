@@ -30,6 +30,3 @@ main.*
 scratch/
 
 experiment_outputs/
-
-results/*
-!results/final_*.csv

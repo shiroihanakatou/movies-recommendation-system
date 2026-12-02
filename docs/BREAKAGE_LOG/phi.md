@@ -27,31 +27,26 @@
 ---
 
 ### BRK-12 — `main.py` và `compare.py` khóa cứng thuật toán `MF`, `StratifiedSplit` và định dạng `UIR`
-- **Trạng thái:** Đã sửa
+- **Trạng thái:** Đã gặp
 - **Ngày / người ghi:** 01/12/2026 — Lê Thanh Phi
-- **Thay đổi gây ra:** Bổ sung `TemporalSplit` (`UIRT`), `PopularityRecommender` (mô hình không dự đoán rating) và `diagnostics` chuẩn hóa trong v2; yêu cầu chạy ứng dụng lẫn benchmark linh hoạt qua tham số dòng lệnh (`--split`, `--model`/`--models`, `--seed`/`--seeds`, `--factors`, `--test-size`, `--out`) và xuất kết quả thực nghiệm ra CSV.
+- **Thay đổi gây ra:** Bổ sung `TemporalSplit` (`UIRT`) và `PopularityRecommender` trong v2, yêu cầu cấu hình linh hoạt qua tham số dòng lệnh (`--split`, `--model`, `--seed`, `--factors`, `--test-size`).
 - **Test làm lộ lỗi & Traceback:**
-  - Test (`main.py`): `tests/test_main.py::TestMainCLI::test_main_entrypoint_supports_temporal_and_popularity`
-  - Traceback:
+    - Test: `tests/test_main.py::TestMainCLI::test_main_entrypoint_supports_temporal_and_popularity`
+    - Traceback:
     ```text
     Traceback (most recent call last):
         File "C:\Users\Dell\Desktop\projects\movies-recommendation-system\tests\test_main.py", line 24, in test_main_entrypoint_supports_temporal_and_popularity
             from main import main
     ImportError: cannot import name 'main' from 'main' (C:\Users\Dell\Desktop\projects\movies-recommendation-system\main.py)
     ```
-  - Ghi chú (`compare.py`): Tương tự `main.py`, kịch bản `compare.py` ở v1 cũng viết dạng script cứng ở cấp module (không có hàm `main(argv)` hay `argparse`), không thể chọn `temporal` split, `PopularityRecommender` hoặc xuất CSV; kịch bản kiểm thử tự động được bổ sung tại `tests/test_compare.py` (task `D2.3`).
-- **Cái gì vỡ:**
-  - Tại `main.py`: Không thể truyền cấu hình động hoặc gọi hàm khởi chạy có kiểm soát từ test/CLI; toàn bộ pipeline huấn luyện và vòng lặp `App.run()` tự động kích hoạt ngay khi `import main`.
-  - Tại `compare.py`: Không thể chạy benchmark trên `TemporalSplit` (`UIRT`) hoặc các mô hình không có tham số `factors` (như `PopularityRecommender`); luồng cũ bỏ qua `diagnostics` của `ranking_eval()`, import cứng `cornac` ngay đầu file, dựng lại split nhiều lần trên cùng một `seed`, và chỉ in bảng console mà không lưu được tệp CSV phục vụ tổng hợp số liệu.
-- **Nguyên nhân gốc:** Cả hai tệp điều phối cấp cao (`main.py` và `compare.py`) đều được thiết kế theo kiểu script thủ tục gắn chặt với bộ ba `MF` + `StratifiedSplit` + `fmt="UIR"`, đồng thời trộn lẫn phần phân tích cấu hình với phần thực thi thuật toán.
+- **Cái gì vỡ:** Không thể truyền cấu hình động hoặc gọi hàm khởi chạy có kiểm soát từ test/CLI; toàn bộ pipeline huấn luyện và vòng lặp `App.run()` tự động kích hoạt ngay khi `import main`.
+- **Nguyên nhân gốc:** `main.py` viết dạng script chạy thẳng ở cấp module, gắn cứng `MF`, `StratifiedSplit` và định dạng `fmt="UIR"`.
 - **Nguyên tắc SOLID/OOP liên quan:**
-  - **Open/Closed Principle (OCP):** Mỗi lần bổ sung mô hình mới (`PopularityRecommender`, `ItemKNN`) hoặc phương pháp chia dữ liệu mới (`TemporalSplit`) đều buộc phải sửa trực tiếp mã nguồn khởi tạo tại cả `main.py` và `compare.py`.
-  - **Dependency Inversion Principle (DIP):** Hai điểm khởi chạy cấp cao phụ thuộc trực tiếp vào các lớp triển khai cụ thể (`MF`, `StratifiedSplit`) thay vì phụ thuộc vào lớp trừu tượng (`Recommender`, `BaseMethod`) và các bộ đăng ký/khởi tạo (`SPLIT_REGISTRY`, `MODEL_REGISTRY` / `build_model`).
-- **Cách sửa:**
-  - **Đối với `main.py`:** Đóng gói luồng điều phối vào `parse_args(argv)` và `main(argv=None)` kèm `if __name__ == "__main__": main()`; tự động chuyển đổi định dạng `UIR`/`UIRT` theo `--split` và khởi tạo đối tượng qua `SPLIT_REGISTRY` / `build_model` (có fallback an toàn).
-  - **Đối với `compare.py`:** Tách thành `parse_args(argv)`, `run(...)` và `main(argv=None)` với `argparse`; tái sử dụng một đối tượng split cho mọi mô hình trong cùng `seed`; phân tách mô hình dùng `factors` (`mf`, `cornac_mf`) với mô hình không dùng `factors` (`popularity`); chuyển `cornac` sang lazy import và kiểm tra khớp ID mapping thực tế trong `CornacModel.fit()`; ép đơn luồng (`OMP/OPENBLAS/MKL/NUMEXPR = 1`) trước khi nạp NumPy; thu thập đầy đủ `diagnostics` qua `ranking_eval(..., return_diagnostics=True)` và xuất ra `results/<split>_<yyyymmdd-hhmm>.csv`.
-- **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách biệt hoàn toàn lớp cấu hình CLI (`parse_args`) khỏi hàm thực thi (`main`) ngay từ đầu, không đặt logic I/O hay huấn luyện ở phạm vi toàn cục của module, và sử dụng Registry/Factory Pattern để ánh xạ tên thuật toán/phương pháp chia sang lớp cụ thể.
-- **Commit / PR:** PR `feat/service-main-cli` (`main.py`) & PR `feat/benchmark-compare-cli` (`compare.py`)
+  - **Open/Closed Principle (OCP):** Mỗi lần thêm mô hình (`Popularity`, `ItemKNN`) hoặc phương pháp chia (`TemporalSplit`) đều phải sửa trực tiếp mã nguồn khởi tạo tại `main.py`.
+  - **Dependency Inversion Principle (DIP):** Điểm khởi chạy cấp cao phụ thuộc trực tiếp vào các lớp cụ thể (`MF`, `StratifiedSplit`) thay vì các registry/factory trừu tượng.
+- **Cách sửa:** Đóng gói luồng điều phối vào `main(argv=None)` kèm `if __name__ == "__main__": main()`, sử dụng `argparse` và tra cứu qua `SPLIT_REGISTRY` / `build_model` (kèm fallback an toàn).
+- **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách cấu hình thành hàm `parse_args(argv)` và hàm khởi chạy `main(argv=None)` ngay từ đầu, không đặt logic thực thi I/O ở phạm vi toàn cục của module.
+- **Commit / PR:**
 
 ---
 

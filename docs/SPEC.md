@@ -359,7 +359,7 @@ python compare.py [--split {stratified,temporal}] [--models mf,popularity,cornac
 ```
 - Mặc định (không tham số) = hành vi v1: `stratified`, `mf,cornac_mf`, 3 factors × 3 seed.
 - `temporal` ⇒ load `fmt="UIRT"`; `stratified` ⇒ `fmt="UIR"`.
-- In bảng DETAILS/SUMMARY như cũ **và** xuất `results/<split>_<yyyymmdd-hhmm>.csv`: `split, model, factors, seed, recall@10, ndcg@10, train_s, rank_s` + diagnostics (`evaluated_users`, `skipped_no_positive_users`, `n_test_raw`, `n_test_kept`, `n_unknown_dropped`, ...).
+- In bảng DETAILS/SUMMARY như cũ **và** xuất `results/<split>_<yyyymmdd-hhmm>.csv`: `split, model, factors, seed, recall@10, ndcg@10, train_s, rank_s` + diagnostics (`evaluated_users`, `skipped_no_positive_users`, `n_test_raw`, `n_test_kept`, `n_unknown_dropped`).
 - Model không có `factors` (Popularity) chạy 1 lần mỗi seed. Không viết adapter Cornac cho Popularity/ItemKNN.
 - `.gitignore` `results/`, trừ `results/final_*.csv`.
 

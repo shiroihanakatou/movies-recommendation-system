@@ -1,10 +1,12 @@
 from .recommender import Recommender
 from .mf import MF
 from .popularity import PopularityRecommender
+from .itemknn import ItemKNN
 
 MODEL_REGISTRY = {
      "mf": MF,
      "popularity": PopularityRecommender,
+     "itemknn": ItemKNN,
 }
 
 def build_model(model_name, **kwargs):

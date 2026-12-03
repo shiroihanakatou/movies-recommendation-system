@@ -27,31 +27,54 @@
 ---
 
 ### BRK-12 — `main.py` và `compare.py` khóa cứng thuật toán `MF`, `StratifiedSplit` và định dạng `UIR`
-- **Trạng thái:** Đã sửa
-- **Ngày / người ghi:** 01/12/2026 — Lê Thanh Phi
-- **Thay đổi gây ra:** Bổ sung `TemporalSplit` (`UIRT`), `PopularityRecommender` (mô hình không dự đoán rating) và `diagnostics` chuẩn hóa trong v2; yêu cầu chạy ứng dụng lẫn benchmark linh hoạt qua tham số dòng lệnh (`--split`, `--model`/`--models`, `--seed`/`--seeds`, `--factors`, `--test-size`, `--out`) và xuất kết quả thực nghiệm ra CSV.
+- **Trạng thái:** Đã gặp
+- **Ngày / người ghi:** 01/12/2026 (cập nhật `compare.py`: 02/12/2026) — Lê Thanh Phi
+- **Thay đổi gây ra:** Bổ sung `TemporalSplit` (`UIRT`) và `PopularityRecommender` trong v2, yêu cầu cấu hình động qua tham số dòng lệnh cho cả ứng dụng phục vụ (`main.py`) lẫn trình chạy benchmark (`compare.py`).
 - **Test làm lộ lỗi & Traceback:**
-  - Test (`main.py`): `tests/test_main.py::TestMainCLI::test_main_entrypoint_supports_temporal_and_popularity`
-  - Traceback:
+  - Test 1 (`main.py`): `tests/test_main.py::TestMainCLI::test_main_entrypoint_supports_temporal_and_popularity`
     ```text
     Traceback (most recent call last):
         File "C:\Users\Dell\Desktop\projects\movies-recommendation-system\tests\test_main.py", line 24, in test_main_entrypoint_supports_temporal_and_popularity
             from main import main
     ImportError: cannot import name 'main' from 'main' (C:\Users\Dell\Desktop\projects\movies-recommendation-system\main.py)
     ```
-  - Ghi chú (`compare.py`): Tương tự `main.py`, kịch bản `compare.py` ở v1 cũng viết dạng script cứng ở cấp module (không có hàm `main(argv)` hay `argparse`), không thể chọn `temporal` split, `PopularityRecommender` hoặc xuất CSV; kịch bản kiểm thử tự động được bổ sung tại `tests/test_compare.py` (task `D2.3`).
+  - Test 2 (`compare.py`): `tests/test_compare.py::TestCompareCLI::test_parse_args_default_values`
+    ```text
+    Traceback (most recent call last):
+        File "C:\Users\Dell\Desktop\projects\movies-recommendation-system\tests\test_compare.py", line 16, in test_parse_args_default_values
+            from compare import parse_args
+    ImportError: cannot import name 'parse_args' from 'compare' (C:\Users\Dell\Desktop\projects\movies-recommendation-system\compare.py)
+    ```
 - **Cái gì vỡ:**
-  - Tại `main.py`: Không thể truyền cấu hình động hoặc gọi hàm khởi chạy có kiểm soát từ test/CLI; toàn bộ pipeline huấn luyện và vòng lặp `App.run()` tự động kích hoạt ngay khi `import main`.
-  - Tại `compare.py`: Không thể chạy benchmark trên `TemporalSplit` (`UIRT`) hoặc các mô hình không có tham số `factors` (như `PopularityRecommender`); luồng cũ bỏ qua `diagnostics` của `ranking_eval()`, import cứng `cornac` ngay đầu file, dựng lại split nhiều lần trên cùng một `seed`, và chỉ in bảng console mà không lưu được tệp CSV phục vụ tổng hợp số liệu.
-- **Nguyên nhân gốc:** Cả hai tệp điều phối cấp cao (`main.py` và `compare.py`) đều được thiết kế theo kiểu script thủ tục gắn chặt với bộ ba `MF` + `StratifiedSplit` + `fmt="UIR"`, đồng thời trộn lẫn phần phân tích cấu hình với phần thực thi thuật toán.
+  - Tại `main.py`: không thể truyền cấu hình động từ CLI/test; toàn bộ pipeline huấn luyện và vòng lặp `App.run()` tự chạy ngay khi `import main`.
+  - Tại `compare.py`: không thể chọn phương pháp chia (`temporal`), thêm mô hình mới (`popularity`), tùy biến lưới tham số từ CLI hay xuất kết quả CSV; ngoài ra vòng lặp dựng lại `StratifiedSplit` 3 lần cho cùng một `seed` ở các mức `k` khác nhau.
+- **Nguyên nhân gốc:** Cả hai điểm vào đều viết theo dạng thủ tục gắn cứng các lớp cụ thể (`MF`, `StratifiedSplit`) và định dạng `fmt="UIR"` (ở `compare.py` dòng 90, 92–98 và dòng 144).
 - **Nguyên tắc SOLID/OOP liên quan:**
-  - **Open/Closed Principle (OCP):** Mỗi lần bổ sung mô hình mới (`PopularityRecommender`, `ItemKNN`) hoặc phương pháp chia dữ liệu mới (`TemporalSplit`) đều buộc phải sửa trực tiếp mã nguồn khởi tạo tại cả `main.py` và `compare.py`.
-  - **Dependency Inversion Principle (DIP):** Hai điểm khởi chạy cấp cao phụ thuộc trực tiếp vào các lớp triển khai cụ thể (`MF`, `StratifiedSplit`) thay vì phụ thuộc vào lớp trừu tượng (`Recommender`, `BaseMethod`) và các bộ đăng ký/khởi tạo (`SPLIT_REGISTRY`, `MODEL_REGISTRY` / `build_model`).
+  - **Open/Closed Principle (OCP):** Mỗi khi bổ sung mô hình (`Popularity`, `ItemKNN`) hoặc phương pháp chia (`TemporalSplit`) đều phải sửa trực tiếp mã nguồn vòng lặp khởi tạo ở cả `main.py` và `compare.py`.
+  - **Dependency Inversion Principle (DIP):** Các module điều phối cấp cao phụ thuộc trực tiếp vào lớp cài đặt cụ thể thay vì phụ thuộc vào các bảng đăng ký/factory trừu tượng (`SPLIT_REGISTRY`, `build_model`).
 - **Cách sửa:**
-  - **Đối với `main.py`:** Đóng gói luồng điều phối vào `parse_args(argv)` và `main(argv=None)` kèm `if __name__ == "__main__": main()`; tự động chuyển đổi định dạng `UIR`/`UIRT` theo `--split` và khởi tạo đối tượng qua `SPLIT_REGISTRY` / `build_model` (có fallback an toàn).
-  - **Đối với `compare.py`:** Tách thành `parse_args(argv)`, `run(...)` và `main(argv=None)` với `argparse`; tái sử dụng một đối tượng split cho mọi mô hình trong cùng `seed`; phân tách mô hình dùng `factors` (`mf`, `cornac_mf`) với mô hình không dùng `factors` (`popularity`); chuyển `cornac` sang lazy import và kiểm tra khớp ID mapping thực tế trong `CornacModel.fit()`; ép đơn luồng (`OMP/OPENBLAS/MKL/NUMEXPR = 1`) trước khi nạp NumPy; thu thập đầy đủ `diagnostics` qua `ranking_eval(..., return_diagnostics=True)` và xuất ra `results/<split>_<yyyymmdd-hhmm>.csv`.
-- **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách biệt hoàn toàn lớp cấu hình CLI (`parse_args`) khỏi hàm thực thi (`main`) ngay từ đầu, không đặt logic I/O hay huấn luyện ở phạm vi toàn cục của module, và sử dụng Registry/Factory Pattern để ánh xạ tên thuật toán/phương pháp chia sang lớp cụ thể.
-- **Commit / PR:** PR `feat/service-main-cli` (`main.py`) & PR `feat/benchmark-compare-cli` (`compare.py`)
+  - Đóng gói luồng điều phối thành `main(argv=None)` + `parse_args(argv)` kèm `if __name__ == "__main__": main()` ở cả hai tệp.
+  - Tra cứu động phương pháp chia qua `SPLIT_REGISTRY` và khởi tạo mô hình qua `build_model` (kèm fallback an toàn); giữ đặc cách `cornac_mf` làm mốc đối chiếu trong `compare.py`.
+  - Tách `compare.py` theo SRP thành `parse_args`, `run_benchmark`, `print_report`, `write_csv`; dựng split đúng 1 lần mỗi `seed` và xuất CSV 13 cột kèm `diagnostics` từ `ranking_eval(..., return_diagnostics=True)`.
+- **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách cấu hình tham số (`parse_args`) khỏi luồng thực thi chính ngay từ đầu, và thiết kế runner nhận factory/registry để khởi tạo mô hình và bộ chia dữ liệu thay vì gọi trực tiếp constructor cụ thể.
+- **Commit / PR:**
+
+---
+
+### Lỗi phát sinh lúc tích hợp — Sai lệch giữa Báo cáo Đồ án 1 và mã nguồn `compare.py`
+- **Ngày / người ghi:** 02/12/2026 — Lê Thanh Phi
+- **Bối cảnh phát hiện:** Đối chiếu mã nguồn `compare.py` v1 (144 dòng) với các mô tả trong Báo cáo Đồ án 1 (Mục 6.1.5, 6.4.2, 6.6) trước khi nâng cấp lên v2.
+- **Các điểm sai lệch / thiếu sót trong v1:**
+  1. **Thiếu kiểm tra ánh xạ ID của Cornac (Mục 6.4.2):** Báo cáo nêu script kiểm tra index trong `CornacDataset` trùng với index nội bộ trên 3 seed và xuất `mapping_checks.json`, nhưng code v1 đưa thẳng `zip(*train_set.uir_tuple)` vào `CornacDataset.from_uir()` mà không có bước xác minh nào.
+  2. **Thiếu cấu hình giới hạn số luồng (Mục 6.1.5):** Báo cáo nêu các biến `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS` được đặt bằng `1` trước khi import thư viện tính toán, nhưng `compare.py` v1 không thiết lập các biến môi trường này.
+  3. **Import cứng thư viện đối chiếu (`cornac`):** `compare.py` import `cornac` ở cấp module (dòng 7–8), khiến toàn bộ tiến trình benchmark phụ thuộc vào `cornac` ngay cả khi người dùng chỉ chạy các mô hình nội bộ (`mf`, `popularity`).
+- **Cách xử lý trong v2:**
+  - Đặt vòng lặp `os.environ.setdefault(..., "1")` cho 4 biến thread ở ngay đầu `compare.py`, trước `import numpy` và trước mọi import từ `implement`.
+  - Chuyển `cornac` sang lazy import bên trong `CornacModel.__init__()` và `CornacModel.fit()`.
+  - Bổ sung `@staticmethod CornacModel._verify_mapping(cornac_dataset, train_set)` trong `fit()` để kiểm tra `num_users`, `num_items` và ánh xạ `0..N-1` của `uid_map`, `iid_map` (ném `RuntimeError` nếu lệch; kiểm tra trong bộ nhớ, không xuất file JSON).
+- **Kết quả kiểm chứng thực tế trên MovieLens (`seed = 1, 42, 3005`):**
+  - **Lần 1 (kiểm chứng sớm trước khi hoàn tất S2.4, 02/12/2026):** Pass 100% (`OK: CornacDataset ID mapping khop 100% tren ca 3 seed (1, 42, 3005).`). Xác nhận `num_users`, `num_items` và toàn bộ ánh xạ `uid_map`, `iid_map` của `CornacDataset.from_uir()` trùng khớp 1-1 (`0..N-1`) với `Dataset` nội bộ, chứng minh số liệu đối chiếu `Cornac MF` ở Đồ án 1 không bị lệch index.
+  - **Lần 2 (khi chạy nghiệm thu `python compare.py` mặc định):** Pass 100%. Lệnh `python compare.py` (18 lượt chạy) và `python compare.py --split temporal ...` (21 lượt chạy) thực thi `_verify_mapping()` qua toàn bộ các lượt `Cornac MF` không phát sinh lỗi; bảng `SUMMARY` khớp Bảng 6.5 và các cột `diagnostics` trong CSV khớp Bảng 6.2.
 
 ---
 

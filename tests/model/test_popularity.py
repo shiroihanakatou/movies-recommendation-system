@@ -19,8 +19,15 @@ if ROOT_DIR not in sys.path:
 from implement.data.dataset import Dataset
 from implement.data.reader import Reader
 from implement.eval_methods import StratifiedSplit
+
+try: 
+    from implement.eval_methods import TemporalSplit
+except ImportError:
+    TemporalSplit = None
+
 from implement.experiment import Experiment
 from implement.metrics import NDCG, Recall
+from implement.models import build_model
 from implement.models.popularity import PopularityRecommender
 from implement.models.recommender import Recommender, ScoreException
 
@@ -175,5 +182,74 @@ class TestPopularityRecommenderCases(unittest.TestCase):
         with self.assertRaises(NotImplementedError):
             model.rate(user_idx=0, item_idx=0)
 
+    def test_runs_positive_mode_with_experiment_stratified_split(self):
+        """Chạy Experiment với PopularityRecommender(mode = 'positive') qua build_model"""
+        records = [
+            ("u1", "i1", 5.0), ("u1", "i2", 4.0), ("u1", "i3", 2.0), ("u1", "i4", 4.5),
+            ("u2", "i1", 5.0), ("u2", "i2", 1.5), ("u2", "i4", 4.0), ("u2", "i3", 4.0),
+            ("u3", "i1", 4.0), ("u3", "i3", 5.0), ("u3", "i2", 4.0), ("u3", "i4", 2.0),
+            ("u4", "i2", 5.0), ("u4", "i3", 4.0), ("u4", "i1", 4.5), ("u4", "i4", 5.0),
+        ]
+
+        eval_method = StratifiedSplit(
+            data=records, test_size=0.25, seed=42, rating_threshold=4.0
+        )
+        model = build_model("popularity", name="PopPositive", mode = "positive")
+        metrics = [Recall(k = 2), NDCG(k = 2)]
+
+        exp = Experiment(
+            eval_method=eval_method,
+            models=[model],
+            metrics=metrics,
+            show_validation=False,
+        )
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            exp.run()
+
+        output = buf.getvalue()
+        self.assertIn("PopPositive", output)
+        self.assertIn("Recall@2", output)
+        self.assertIn("NDCG@2", output)
+
+    @unittest.skipIf(TemporalSplit is None, "TemporalSplit chưa có")
+
+    def test_runs_with_experiment_temporal_split(self):
+        """Chạy hoàn chỉnh PopularityRecommender qua Experiment với TemporalSplit"""
+        uirt_records = [
+            ("u1", "i1", 5.0, 100), ("u1", "i2", 4.0, 200), ("u1", "i3", 2.0, 300), ("u1", "i4", 4.5, 400),
+            ("u2", "i4", 5.0, 110), ("u2", "i1", 4.0, 210), ("u2", "i2", 4.5, 310), ("u2", "i3", 5.0, 410),
+            ("u3", "i3", 4.5, 120), ("u3", "i4", 2.0, 220), ("u3", "i1", 5.0, 320), ("u3", "i2", 4.5, 420),
+            ("u4", "i2", 5.0, 130), ("u4", "i3", 4.0, 230), ("u4", "i4", 4.5, 330), ("u4", "i1", 4.5, 430),
+        ]
+
+        eval_method = TemporalSplit(
+            data = uirt_records, test_size = 0.25, seed = 42, rating_threshold = 4.0, fmt = "UIRT"
+        )
+
+        models = [
+            PopularityRecommender(name="PopCount", mode = "count"),
+            PopularityRecommender(name = "PopPositive", mode = "positive")
+        ]
+
+        metrics = [Recall(k = 2), NDCG(k = 2)]
+        exp = Experiment(
+            eval_method=eval_method,
+            models=models,
+            metrics=metrics,
+            show_validation=False,
+        )
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            exp.run()
+
+        output = buf.getvalue()
+        self.assertIn("PopCount", output)
+        self.assertIn("PopPositive", output)
+        self.assertIn("Recall@2", output)
+        self.assertIn("NDCG@2", output)
+        
 if __name__ == "__main__":
     unittest.main()

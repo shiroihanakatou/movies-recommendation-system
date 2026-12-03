@@ -100,43 +100,24 @@
 ---
 
 ### BRK-8 — `Recommender.save` loại bỏ `train_set` làm model dựa trên lịch sử (như `ItemKNN`) mất dữ liệu sau khi `load`
-- **Trạng thái:** Chưa gặp *(chỉ kích hoạt nếu triển khai `ItemKNN`)*
-- **Ngày / người ghi:** 24/11/2026 - Đình Hưng
-- **Thay đổi gây ra:** Bổ sung mô hình `ItemKNN` (mô hình dựa trên bộ nhớ / láng giềng item, tính điểm dựa trên lịch sử xem của user kết hợp với ma trận tương đồng $S$).
-- **Test làm lộ lỗi & Traceback:** 
-     - Viết test trong `tests/model/test_itemknn.py`:
-     ```python
-     model = ItemKNN(k=50)
-     model.fit(self.dataset)
-     save_path = model.save(temp_dir)
-     loaded_model = Recommender.load(save_path)
-     # Thử gợi ý sau khi load mô hình từ snapshot
-     loaded_model.recommend("u1", k=5)
-     ```
-     - *Traceback v1:*
-     ```text
-     Traceback (most recent call last):
-          File "tests/model/test_itemknn.py", line 42, in test_save_load_recommend
-          recs = loaded_model.recommend("u1", k=5)
-          File "implement/models/recommender.py", line 501, in recommend
-          ranked_items, _ = self.rank(user_idx, item_indices, k=k)
-          File "implement/models/recommender.py", line 413, in rank
-          known_item_scores = self.score(user_idx)
-          File "implement/models/itemknn/recom_itemknn.py", line 48, in score
-          scores = self.train_set.csr_matrix.getrow(user_idx) @ self.similarity_matrix
-     AttributeError: 'NoneType' object has no attribute 'csr_matrix'
-     ```
-- **Cái gì vỡ:** Mô hình `ItemKNN` sau khi lưu và khôi phục (`save` $\rightarrow$ `load`) ở tầng phục vụ (`App` trong Service Layer) bị mất hoàn toàn dữ liệu lịch sử người dùng và crash khi gọi `recommend()`.
-- **Nguyên nhân gốc:** 
-     - Ở v1, `Recommender.__deepcopy__` được thiết kế có chủ đích với `ignored_attrs = ["train_set", "val_set"]` nhằm tối ưu dung lượng snapshot của `MF` (giảm từ hàng chục MB xuống ~400 KB vì MF chỉ cần các ma trận trọng số $P, Q, b_u, b_i$).
-     - Giả định này chỉ đúng với các mô hình tham số (Model-based CF). Với các mô hình dựa trên lân cận/bộ nhớ (Memory-based CF như ItemKNN), việc suy luận tại thời điểm serving bắt buộc phải tính $r_u \cdot S$, tức cần vector lịch sử của user $u$. Khi `train_set` bị loại bỏ, `self.train_set` trở thành `None`.
-- **Nguyên tắc SOLID/OOP liên quan:** Encapsulation and State Persistence: Lớp cha can thiệp quá sâu vào cơ chế lưu trữ trạng thái của lớp con, tự ý loại bỏ dữ liệu mà không cho phép lớp con kiểm soát hoặc bảo toàn những thông tin tối cần thiết để suy luận độc lập.
+- **Trạng thái:** Đã sửa 
+- **Ngày / người ghi:** 03/12/2026 - Đình Hưng
+- **Thay đổi gây ra:** Bổ sung mô hình `ItemKNN` (`implement/models/itemknn/recom_itemknn.py`), mô hình lọc cộng tác dựa trên bộ nhớ, cần lịch sử tương tác của user để nhân với ma trận tương đồng `sim_mat` lúc suy luận.
+- **Test làm lộ lỗi & Traceback:**
+  - Kiểm chứng trực tiếp sau `Recommender.save()` $\rightarrow$ `Recommender.load()` rằng `train_set` đã bị loại bỏ khỏi object:
+    ```text
+    Traceback (most recent call last):
+      File "<string>", line 1, in <module>
+    AttributeError: 'ItemKNN' object has no attribute 'train_set'
+    ```
+  - Test khóa hành vi sau khi sửa: `tests/model/test_itemknn.py::test_save_load_preserves_recommendations_without_train_set` xác nhận `hasattr(loaded, "train_set")` là `False`, nhưng `loaded.user_history` vẫn được giữ nguyên và `loaded.recommend("u1", k=3)` cho kết quả giống hệt trước khi lưu.
+- **Cái gì vỡ:** Nếu `ItemKNN.score()` phụ thuộc vào `self.train_set.csr_matrix`, mô hình sau khi `save` $\rightarrow$ `load` ở Service Layer (`App`) sẽ mất hoàn toàn dữ liệu lịch sử người dùng và crash khi gọi `recommend()`.
+- **Nguyên nhân gốc:**
+  - Ở v1, `Recommender.__deepcopy__` khai báo `ignored_attrs = ["train_set", "val_set"]` để tối ưu dung lượng snapshot cho `MF` (~400 KB).
+  - Giả định này chỉ đúng với mô hình tham số (`MF`), không đúng với mô hình dựa trên bộ nhớ (`ItemKNN`) vốn cần vector lịch sử $r_u$ tại thời điểm suy luận.
+- **Nguyên tắc SOLID/OOP liên quan:** **Encapsulation & State Persistence** — Lớp cha can thiệp cứng vào cơ chế lưu trữ trạng thái thông qua `ignored_attrs`, chưa cung cấp hook để lớp con tự định nghĩa dữ liệu tối thiểu cần bảo toàn.
 - **Cách sửa:**
-     - Trong `ItemKNN.fit()`, không phụ thuộc vào `self.train_set` của lớp cha, mà chủ động sao lưu ma trận lịch sử tương tác vào một thuộc tính riêng của lớp con:
-     ```python
-     self.user_history = train_set.csr_matrix.copy()
-     ```
-     - Thuộc tính `user_history` không nằm trong danh sách `ignored_attrs`, nên sẽ được `pickle` tuần tự hóa đầy đủ cùng với ma trận độ tương đồng `similarity_matrix`.
-     - Trong `ItemKNN.score()`: Truy xuất qua `self.user_history[user_idx]` thay vì gọi tới `self.train_set.csr_matrix`.
-- **Nếu thiết kế lại v1 thì sẽ làm gì:** Lớp cha `Recommender` nên cung cấp một hook method (ví dụ `_get_ignored_attrs()`) để từng lớp con có quyền ghi đè danh sách thuộc tính cần bỏ qua khi lưu snapshot, thay vì áp đặt danh sách tĩnh cứng nhắc `ignored_attrs = ["train_set", "val_set"]`.
-- **Commit / PR:** `feat/model-itemknn-support`
+  - Trong `ItemKNN.fit()`, sao lưu riêng ma trận lịch sử tương tác vào thuộc tính `self.user_history = X` (không nằm trong `ignored_attrs`).
+  - Trong `ItemKNN.score()`, truy xuất `self.user_history.getrow(user_idx)` thay vì `self.train_set.csr_matrix`.
+- **Nếu thiết kế lại v1 thì sẽ làm gì:** Cung cấp hook method (ví dụ `_get_ignored_attrs()`) ở lớp cha `Recommender` để từng lớp con tự quyết định danh sách thuộc tính cần bỏ qua khi lưu snapshot.
+- **Commit / PR:** `Model_Phase2` (`models: add ItemKNN, PopularityRecommender, MODEL_REGISTRY and update Recommender`)

@@ -30,3 +30,7 @@ main.*
 scratch/
 
 experiment_outputs/
+
+results/*
+!results/.gitkeep
+!results/final_*.csv

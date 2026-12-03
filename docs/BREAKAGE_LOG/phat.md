@@ -23,7 +23,7 @@ ValueError: too many values to unpack (expected 3, got 4)
 - **Nguyên tắc SOLID/OOP liên quan:** OCP
 - **Cách sửa:** Trong Reader.read(), khi fmt == "UIRT" kiểm tra len(tokens) >= 4, parse ts = int(float(tokens[3])) (lỗi thì ném DataFormatError). Trong Reader._filter(), đổi thành for t in tuples: và giữ các trường còn lại bằng (t[0], t[1], bin_r) + tuple(t[3:]).
 - **Nếu thiết kế lại v1 thì sẽ làm gì:**Chỉ truy cập cột rating (t[2]) để nhị phân hóa và giữ nguyên phần đuôi của bản ghi thay vì unpack cứng độ dài tuple.
-- **Commit / PR:** 
+- **Commit / PR:** `fcf19a3` / PR #25 (`feat/data-uirt`, merged at `a4e8b25`)
 
 ---
 
@@ -55,4 +55,4 @@ AssertionError: ValueError not raised
 - **Nguyên tắc SOLID/OOP liên quan:** Encapsulation
 - **Cách sửa:**Trong Dataset.__init__, lưu self.timestamps = None if timestamps is None else np.asarray(timestamps, dtype=np.int64) và kiểm tra len(self.timestamps) == self.num_ratings (sai ném ValueError); thêm @property has_timestamps và @classmethod from_uirt().
 - **Nếu thiết kế lại v1 thì sẽ làm gì:**Không khai báo tham số chưa cài đặt trong __init__, hoặc kiểm tra và lưu đầy đủ ngay từ đầu.
-- **Commit / PR:** 
+- **Commit / PR:** `fcf19a3` / PR #25 (`feat/data-uirt`, merged at `a4e8b25`)

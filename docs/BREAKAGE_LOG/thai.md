@@ -30,7 +30,7 @@ TypeError: BaseMethod._validate_records() got an unexpected keyword argument 'n_
 - **Nguyên tắc SOLID/OOP liên quan:** SRP / OCP
 - **Cách sửa:** Thêm n_fields=3; build chọn 3/4 theo fmt, còn _validate giữ mặc định 3. Validate timestamp nguyên, loại bool.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách validation bản ghi đầu vào khỏi validation biểu diễn UIR nội bộ; có thể dùng Strategy theo format.
-- **Commit / PR:** Chưa cung cấp; bổ sung hash/link thật trước khi nộp.
+- **Commit / PR:** PR #28 (`b2614dd`)
 
 ---
 
@@ -53,7 +53,7 @@ ValueError: This baseline only supports UIR data
 - **Nguyên tắc SOLID/OOP liên quan:** OCP
 - **Cách sửa:** Cho phép UIR/UIRT, lưu self.fmt; build chọn factory tương ứng.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Đăng ký format và strategy thay cho việc sửa danh sách điều kiện trong BaseMethod khi thêm format.
-- **Commit / PR:** Chưa cung cấp; bổ sung hash/link thật trước khi nộp.
+- **Commit / PR:** PR #28 (`b2614dd`)
 
 ---
 
@@ -75,7 +75,7 @@ KeyError: 'n_unknown_dropped'
 - **Nguyên tắc SOLID/OOP liên quan:** Encapsulation
 - **Cách sửa:** build ghi 6 khóa mới; evaluate dùng update. n_unknown_dropped đếm interaction bị loại bởi unknown user hoặc item. unknown_item_interactions giữ nghĩa cũ nên vẫn bằng 0 sau build, đúng SPEC 4.4.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Phân biệt thống kê build và evaluate, xác định vòng đời diagnostics; reset kết quả evaluate khi build lại.
-- **Commit / PR:** Chưa cung cấp; bổ sung hash/link thật trước khi nộp.
+- **Commit / PR:** PR #28 (`b2614dd`)
 
 ---
 
@@ -101,7 +101,7 @@ ValueError: Each interaction must contain (user_id, item_id, rating)
 - **Nguyên tắc SOLID/OOP liên quan:** OCP
 - **Cách sửa:** split validate số trường theo fmt và lấy user bằng row[0], giữ nguyên row khi chia.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Split chỉ phụ thuộc user và các trường cần thiết, không unpack toàn bộ record theo độ dài cố định.
-- **Commit / PR:** Chưa cung cấp; bổ sung hash/link thật trước khi nộp.
+- **Commit / PR:** PR #28 (`2dc8fca`)
 
 ---
 
@@ -125,6 +125,6 @@ TypeError: ranking_eval() got an unexpected keyword argument 'return_diagnostics
 - **Nguyên tắc SOLID/OOP liên quan:** SRP
 - **Cách sửa:** Thêm return_diagnostics=False ở cuối chữ ký; True trả thêm result["diagnostics"]. Metrics rỗng trả ([],[],{}) nếu bật cờ. Hàm không fit/transform model.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Thiết kế đối tượng kết quả chứa metrics và diagnostics; vẫn cần adapter nếu phải giữ API tuple v1.
-- **Commit / PR:** Chưa cung cấp; bổ sung hash/link thật trước khi nộp.
+- **Commit / PR:** PR #28 (`2dc8fca`)
 
 **Phạm vi diagnostics:** ranking_eval chỉ có Dataset đã lọc, nên trả thống kê _evaluate; không thể khôi phục n_test_raw/n_unknown_dropped. Bên gọi cần lấy các khóa đó từ eval_method.diagnostics.

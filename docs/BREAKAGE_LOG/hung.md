@@ -36,7 +36,7 @@
      2. Ở `PopularityRecommender.score()`, cộng thêm một lượng epsilon cực nhỏ phụ thuộc vào index: `counts + 1e-6 * (num_items - idx) / num_items` (lưu ý trả về `float64` để tránh mất độ chính xác).
      - *Đánh đổi:* Độ phức tạp thuật toán tăng từ $O(N + K \log K)$ lên $O(N \log N)$ đối với trường hợp `k > 0`, nhưng đổi lại tính đúng đắn và tất định 100%.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Quy định rõ ràng trong đặc tả của `Recommender.rank` về luật phá vỡ thế hòa điểm (Tie-breaking Policy) ngay từ đầu.
-- **Commit / PR:** `feat/model-popularity-and-rank-stability`
+- **Commit / PR:** PR #37 (`f5f3cff`)
 
 ---
 
@@ -95,7 +95,7 @@
           self.global_mean = float(np.mean(train_set.uir_tuple[2]))
           ```
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách `Recommender` thành hai giao diện riêng biệt: `RankingRecommender` và `RatingRecommender` (hoặc sử dụng Protocol/Mixin riêng cho tính năng rating).
-- **Commit / PR:** `feat/model-recommender-rating-flag`
+- **Commit / PR:** PR #37 (`f5f3cff`)
 
 ---
 
@@ -120,4 +120,4 @@
   - Trong `ItemKNN.fit()`, sao lưu riêng ma trận lịch sử tương tác vào thuộc tính `self.user_history = X` (không nằm trong `ignored_attrs`).
   - Trong `ItemKNN.score()`, truy xuất `self.user_history.getrow(user_idx)` thay vì `self.train_set.csr_matrix`.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Cung cấp hook method (ví dụ `_get_ignored_attrs()`) ở lớp cha `Recommender` để từng lớp con tự quyết định danh sách thuộc tính cần bỏ qua khi lưu snapshot.
-- **Commit / PR:** `Model_Phase2` (`models: add ItemKNN, PopularityRecommender, MODEL_REGISTRY and update Recommender`)
+- **Commit / PR:** PR #37 (`7ebd87b`)

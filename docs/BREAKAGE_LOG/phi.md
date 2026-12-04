@@ -22,7 +22,7 @@
 - **Nguyên tắc SOLID/OOP liên quan:** Dependency Inversion Principle (DIP) & Encapsulation - tầng Service biết và kiểm tra quá sâu cấu trúc bản ghi thô thay vì ủy quyền hoàn toàn việc xác thực định dạng cho tầng Data/Evaluation.
 - **Cách sửa:** Nới điều kiện kiểm tra độ dài bản ghi trong `App._train_and_load` sang chấp nhận 3 hoặc 4 trường (`len(record) not in (3, 4)`), đồng thời giữ nguyên từ khóa `"dạng"` trong thông báo ngoại lệ để tương thích test cũ.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Không truyền data thô vào App để kiểm tra lại, vì `eval_method` đã đóng gói sẵn `train_set` và `test_set` sau khi `Reader` và `BaseMethod` xác thực.
-- **Commit / PR:**
+- **Commit / PR:** PR #21 (`fe1a94f`)
 
 ---
 
@@ -57,7 +57,7 @@
   - Tra cứu động phương pháp chia qua `SPLIT_REGISTRY` và khởi tạo mô hình qua `build_model` (kèm fallback an toàn); giữ đặc cách `cornac_mf` làm mốc đối chiếu trong `compare.py`.
   - Tách `compare.py` theo SRP thành `parse_args`, `run_benchmark`, `print_report`, `write_csv`; dựng split đúng 1 lần mỗi `seed` và xuất CSV 13 cột kèm `diagnostics` từ `ranking_eval(..., return_diagnostics=True)`.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách cấu hình tham số (`parse_args`) khỏi luồng thực thi chính ngay từ đầu, và thiết kế runner nhận factory/registry để khởi tạo mô hình và bộ chia dữ liệu thay vì gọi trực tiếp constructor cụ thể.
-- **Commit / PR:**
+- **Commit / PR:** PR #31 (`5f78512`), PR #34 (`652a846`)
 
 ---
 

@@ -122,7 +122,7 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 | ~~S2.4~~ | Refactor `compare.py` (SPEC 6.4): registry, `--split/--models/--factors/--seeds/--out`, import Cornac lười, ép thread = 1 trước `import numpy`, mapping check trong `CornacModel.fit` | Phi | P0 | 5 |
 | ~~S2.5~~ | Xuất CSV kèm diagnostics (dùng `ranking_eval(return_diagnostics=True)`); `.gitignore results/` | Phi | P0 | 2 |
 | ~~D2.3~~ | `tests/test_compare.py`: chạy cấu hình rất nhỏ, CSV đủ cột; cũng là lúc Phát đọc hiểu `compare.py` | Phát | P1 | 2 |
-| S2.3 | **Tích hợp #2 (03/12 tối):** full test; `main.py` 4 tổ hợp (2 split × MF/Popularity); `compare.py` bản nhỏ; quyết định cut-line | Phi | P0 | 2 |
+| ~~S2.3~~ | **Tích hợp #2 (03/12 tối):** full test; `main.py` 4 tổ hợp (2 split × MF/Popularity); `compare.py` bản nhỏ; quyết định cut-line | Phi | P0 | 2 |
 
 ### Phase 3 (04-06/12)
 
@@ -209,7 +209,7 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 | 0: Contract | ✅ | Trước: 36 tests -> Sau: 61 tests |
 | 1: Lõi | ✅ | |
 | Tích hợp #1 | ✅ | |
-| 2: Tính năng | ⬜ | |
-| Tích hợp #2 | ⬜ | |
+| 2: Tính năng | ✅ | Có bổ sung model ItemKNN|
+| Tích hợp #2 | ✅ | |
 | 3: Thí nghiệm | ⬜ | |
 | 4: Báo cáo & nộp | ⬜ | |

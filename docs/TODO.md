@@ -110,18 +110,18 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 
 | ID | Việc | Owner | P | h |
 |---|---|---|---|---|
-| E2.1 | Ghép `TemporalSplit` với `build()` thật: `load_feedback(UIRT)` → split → build → `MF.fit` → evaluate | Thái | P0 | 4 |
-| E2.2 | `SPLIT_REGISTRY`; thuộc tính lớp `split_name`; export `TemporalSplit`, `SPLIT_REGISTRY` trong `eval_methods/__init__.py` (import + `__all__`) | Thái | P0 | 1 |
-| E2.3 | Chạy thử, ghi số `n_unknown_dropped`, `evaluated_users` của temporal split cho báo cáo | Thái | P0 | 1.5 |
+| ~~E2.1~~ | Ghép `TemporalSplit` với `build()` thật: `load_feedback(UIRT)` → split → build → `MF.fit` → evaluate | Thái | P0 | 4 |
+| ~~E2.2~~ | `SPLIT_REGISTRY`; thuộc tính lớp `split_name`; export `TemporalSplit`, `SPLIT_REGISTRY` trong `eval_methods/__init__.py` (import + `__all__`) | Thái | P0 | 1 |
+| ~~E2.3~~ | Chạy thử, ghi số `n_unknown_dropped`, `evaluated_users` của temporal split cho báo cáo | Thái | P0 | 1.5 |
 | ~~M2.1~~ | `MODEL_REGISTRY` + `build_model()`; chú ý import vòng | Hưng | P0 | 1.5 |
 | ~~M2.2~~ | Test `Experiment` với Popularity × 2 split | Hưng | P0 | 2 |
 | ~~M2.3~~ | `ItemKNN` (SPEC 5.3, **nhớ giữ lịch sử user**, test `save→load→recommend`) | Hưng | **P2** | 8 |
 | ~~M2.4~~ | Nếu bỏ ItemKNN: thay bằng `Popularity(mode="positive")` + test | Hưng | P1 | 2 |
 | ~~S2.1~~ | `Experiment.run()` **nối** dòng `eval_method.diagnostics` vào chuỗi `output` (`print` vẫn đúng 1 lần; `getattr(..., None)`; không đổi kwargs `evaluate()`), không sửa `Result` + test mới (SPEC 6.3) | Phi | P1 | 1 |
 | ~~S2.2~~ | Refactor `main.py` thành `main(argv)` + `argparse` (SPEC 6.2); không tham số = hành vi v1; Ghi BRK-4 và BRK-12 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phi.md | Phi | P0 | 3 |
-| S2.4 | Refactor `compare.py` (SPEC 6.4): registry, `--split/--models/--factors/--seeds/--out`, import Cornac lười, ép thread = 1 trước `import numpy`, mapping check trong `CornacModel.fit` | Phi | P0 | 5 |
-| S2.5 | Xuất CSV kèm diagnostics (dùng `ranking_eval(return_diagnostics=True)`); `.gitignore results/` | Phi | P0 | 2 |
-| D2.3 | `tests/test_compare.py`: chạy cấu hình rất nhỏ, CSV đủ cột; cũng là lúc Phát đọc hiểu `compare.py` | Phát | P1 | 2 |
+| ~~S2.4~~ | Refactor `compare.py` (SPEC 6.4): registry, `--split/--models/--factors/--seeds/--out`, import Cornac lười, ép thread = 1 trước `import numpy`, mapping check trong `CornacModel.fit` | Phi | P0 | 5 |
+| ~~S2.5~~ | Xuất CSV kèm diagnostics (dùng `ranking_eval(return_diagnostics=True)`); `.gitignore results/` | Phi | P0 | 2 |
+| ~~D2.3~~ | `tests/test_compare.py`: chạy cấu hình rất nhỏ, CSV đủ cột; cũng là lúc Phát đọc hiểu `compare.py` | Phát | P1 | 2 |
 | S2.3 | **Tích hợp #2 (03/12 tối):** full test; `main.py` 4 tổ hợp (2 split × MF/Popularity); `compare.py` bản nhỏ; quyết định cut-line | Phi | P0 | 2 |
 
 ### Phase 3 (04-06/12)

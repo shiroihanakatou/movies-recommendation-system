@@ -268,6 +268,20 @@ class TestCompareCLIAndBenchmark(unittest.TestCase):
                     compare.CornacModel._verify_mapping(bad_cornac, train_set)
                 self.assertIn("không khớp", str(ctx.exception))
 
+    def test_itemknn_runs_once_per_seed_without_factors(self):
+        """Kiểm tra itemknn chạy đúng 1 lần mỗi seed dù truyền nhiều giá trị --factors."""
+        records = compare.run_benchmark(
+            data=self.uirt_data,
+            split_name="temporal",
+            models=["itemknn"],
+            factors=[5, 10, 20],
+            seeds=[1, 42],
+        )
+        self.assertEqual(len(records), 2)
+        for row in records:
+            self.assertEqual(row["model"], "itemknn")
+            self.assertIsNone(row["factors"])
+
 
 if __name__ == "__main__":
     unittest.main()

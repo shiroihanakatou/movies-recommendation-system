@@ -12,6 +12,7 @@ if ROOT_DIR not in sys.path:
 import main as main_module
 from implement.eval_methods import TemporalSplit
 from implement.models.popularity import PopularityRecommender
+from implement.models.itemknn import ItemKNN
 
 
 class TestMainCLI(unittest.TestCase):
@@ -133,11 +134,17 @@ class TestMainCLI(unittest.TestCase):
             factors=10,
             seed=42,
         )
+        knn_obj = main_module._create_model(
+            model_name="itemknn",
+            factors=10,
+            seed=42,
+        )
 
         self.assertIsInstance(split_obj, TemporalSplit)
         self.assertIsInstance(model_obj, PopularityRecommender)
         self.assertEqual(split_obj.train_set.num_ratings, 2)
         self.assertEqual(split_obj.test_set.num_ratings, 2)
+        self.assertIsInstance(knn_obj, ItemKNN)
 
     def test_invalid_arguments_exit_cleanly(self):
         with self.assertRaises(SystemExit):

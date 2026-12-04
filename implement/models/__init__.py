@@ -48,6 +48,7 @@ __all__ = [
      "Recommender",
      "MF",
      "PopularityRecommender",
+     "ItemKNN",
      "MODEL_REGISTRY",
      "build_model",
 ]

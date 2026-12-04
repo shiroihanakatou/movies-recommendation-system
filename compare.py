@@ -19,13 +19,10 @@ from time import perf_counter
 
 import numpy as np
 
-from implement import eval_methods as eval_pkg
-from implement import models as models_pkg
 from implement.datasets import movielens
-from implement.eval_methods import StratifiedSplit, TemporalSplit, ranking_eval
+from implement.eval_methods import SPLIT_REGISTRY, ranking_eval
 from implement.metrics import NDCG, Recall
-from implement.models import MF
-from implement.models.popularity import PopularityRecommender
+from implement.models import MODEL_REGISTRY, build_model
 
 
 SEEDS = (1, 42, 3005)
@@ -38,6 +35,8 @@ METRICS = (Recall(10), NDCG(10))
 LABELS = {
     "mf": "Self MF",
     "cornac_mf": "Cornac MF",
+    "popularity": "Popularity",
+    "itemknn": "ItemKNN",
 }
 
 CSV_COLUMNS = (
@@ -193,55 +192,20 @@ def _parse_int_list(raw: str) -> list[int]:
         ) from exc
 
 
-def _get_split_registry() -> dict:
-    """Lấy bảng đăng ký phương pháp chia dữ liệu từ package eval_methods."""
-    return getattr(
-        eval_pkg,
-        "SPLIT_REGISTRY",
-        {"stratified": StratifiedSplit, "temporal": TemporalSplit},
-    )
-
-
-def _get_model_registry() -> dict:
-    """Lấy bảng đăng ký mô hình từ package models."""
-    return getattr(
-        models_pkg,
-        "MODEL_REGISTRY",
-        {"mf": MF, "popularity": PopularityRecommender},
-    )
-
-
 def _build_benchmark_model(name: str, factors: int | None, seed: int):
     """Khởi tạo mô hình phục vụ benchmark theo tên đăng ký."""
     if name == "cornac_mf":
         return CornacModel(seed=seed, k=factors, max_iter=MAX_ITER)
-
-    build_fn = getattr(models_pkg, "build_model", None)
-    if callable(build_fn):
-        if name == "mf":
-            return build_fn(
-                name,
-                k=factors,
-                max_iter=MAX_ITER,
-                learning_rate=LEARNING_RATE,
-                lambda_reg=LAMBDA_REG,
-                seed=seed,
-            )
-        return build_fn(name)
-
-    registry = _get_model_registry()
-    if name not in registry:
-        valid = list(registry.keys()) + ["cornac_mf"]
-        raise ValueError(f"Mô hình '{name}' không hợp lệ. Hỗ trợ: {valid}")
     if name == "mf":
-        return registry[name](
+        return build_model(
+            name,
             k=factors,
             max_iter=MAX_ITER,
             learning_rate=LEARNING_RATE,
             lambda_reg=LAMBDA_REG,
             seed=seed,
         )
-    return registry[name]()
+    return build_model(name)
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -267,7 +231,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--split",
-        choices=["stratified", "temporal"],
+        choices=list(SPLIT_REGISTRY.keys()),
         default="stratified",
         help="Phương pháp chia tập train/test (mặc định: stratified).",
     )
@@ -296,7 +260,7 @@ def parse_args(argv=None) -> argparse.Namespace:
 
     args = parser.parse_args(argv)
     model_names = [m.strip() for m in args.models.split(",") if m.strip()]
-    valid_models = list(_get_model_registry().keys()) + ["cornac_mf"]
+    valid_models = list(MODEL_REGISTRY.keys()) + ["cornac_mf"]
     invalid = [m for m in model_names if m not in valid_models]
     if not model_names or invalid:
         raise ValueError(
@@ -370,7 +334,7 @@ def run_benchmark(
         Danh sách bản ghi có các khóa khớp với ``CSV_COLUMNS``.
     """
     fmt = "UIRT" if split_name == "temporal" else "UIR"
-    split_cls = _get_split_registry()[split_name]
+    split_cls = SPLIT_REGISTRY[split_name]
     records = []
 
     for seed in seeds:

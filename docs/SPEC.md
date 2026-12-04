@@ -306,8 +306,9 @@ ItemKNN(name="ItemKNN", k=50, binarize=True, trainable=True, verbose=False)
 Hiện chỉ có `from .recommender import Recommender`, `from .mf import MF`, `__all__ = ["Recommender", "MF"]` (thụt lề 5 dấu cách). Thêm:
 
 ```python
-from .popularity import PopularityRecommender          # + ItemKNN nếu có
-MODEL_REGISTRY = {"mf": MF, "popularity": PopularityRecommender}
+from .popularity import PopularityRecommender
+from .itemknn import ItemKNN
+MODEL_REGISTRY = {"mf": MF, "popularity": PopularityRecommender, "itemknn": ItemKNN}
 def build_model(name, **kwargs): ...    # tên sai ⇒ ValueError liệt kê các tên hợp lệ
 ```
 và thêm tên lớp mới vào `__all__`. Mỗi package model có `__init__.py` một dòng (mẫu `models/mf/__init__.py`: `from .recom_mf import MF`); làm tương tự: `models/popularity/__init__.py` = `from .recom_popularity import PopularityRecommender` (và `models/itemknn/` nếu làm). Hiện `main.py` và `compare.py` **hard-code `MF`** (BRK-12); registry là cách gỡ. Chú ý import vòng.
@@ -340,28 +341,26 @@ Mặc định: `stratified`, `mf`, seed `3005`, factors `10`, test-size `0.2`. *
 
 **Không sửa `Result`** (`test_result` khóa định dạng chuỗi từng ký tự). `Experiment.run()` hiện gom mọi thứ vào chuỗi `output` rồi `print` một lần; thêm: sau bảng TEST, nếu `getattr(self._eval_method, "diagnostics", None)` khác rỗng thì **nối một dòng diagnostics vào `output`**. **Không gọi `print` lần thứ hai** (`assert_called_once` trong `test_experiment`) và **không đổi kwargs của `evaluate()`**. Thêm test mới dùng fake eval_method có thuộc tính `diagnostics`. `Experiment` yêu cầu model có `save()` (Popularity/ItemKNN kế thừa từ `Recommender` nên đủ; `CornacModel` trong `compare.py` không đi qua `Experiment`).
 
-### 6.4 `compare.py` (**Phi**, tác giả; đã đối chiếu code)
+### 6.4 `compare.py` (**Phi**, tác giả; đã cập nhật & khóa bằng `tests/test_compare.py`)
 
-**Khớp với báo cáo v1:** `train_s` bao `model.fit` (gồm tạo `CornacDataset`), `rank_s` bao `ranking_eval`, `transform` nằm ngoài hai đoạn đo, SD mẫu (`statistics.stdev`), lr 0.01, λ 0.02, 20 epoch, k 10/20/50, seed 1/42/3005, hai model dùng chung một split.
+**Khớp với báo cáo v1:** `train_s` bao `model.fit` (gồm tạo `CornacDataset`), `rank_s` bao `ranking_eval`, `transform` nằm ngoài hai đoạn đo, SD mẫu (`statistics.stdev`), lr 0.01, λ 0.02, 20 epoch, k 10/20/50, seed 1/42/3005, tất cả model trên cùng một `seed` dùng chung một đối tượng split.
 
-**Lệch hoặc thiếu so với báo cáo v1 (phải xử lý, task T0.7 và S2.4):**
-1. Báo cáo nói script lưu `mapping_checks.json` kiểm tra index Cornac trùng index nội bộ. **Code không có.** Thêm kiểm tra thật vào `CornacModel.fit` (ví dụ `all(dataset.uid_map[i] == i for i in range(num_users))`, tương tự cho item; ⚠ cần chạy thử vì phụ thuộc cách Cornac lưu `uid_map`).
-2. Báo cáo nói biến môi trường `OMP/OpenBLAS/MKL/NumExpr` đặt = 1 trước khi import. **Code không có.** Thêm vào đầu file, **trước `import numpy`**: `os.environ.setdefault("OMP_NUM_THREADS", "1")` và các biến tương ứng.
-3. `StratifiedSplit(fmt="UIR")` và `MF` hard-code, dựng lại split cho mỗi (config, seed) (BRK-12).
-4. `ranking_eval` bỏ diagnostics ⇒ dùng `return_diagnostics=True` (4.1).
-5. `import cornac` ở đầu file: chuyển thành import lười, chỉ khi `cornac_mf` được chọn.
-
-Giữ nguyên lớp `CornacModel` (adapter) trừ mục 1.
+**Đã xử lý & đồng bộ với code v2 (S2.4, S2.5):**
+1. **Kiểm tra ID mapping thật:** Bổ sung `CornacModel._verify_mapping(cornac_dataset, train_set)` trong `CornacModel.fit()`, đối chiếu khớp 1-1 `num_users`, `num_items`, `uid_map` và `iid_map` (ném `RuntimeError` nếu lệch, thay cho việc xuất `mapping_checks.json` như ghi nhầm ở báo cáo v1).
+2. **Ép luồng tính toán:** Đặt 4 biến môi trường (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS`) bằng `"1"` qua `os.environ.setdefault` ở đầu file, **trước `import numpy`**.
+3. **Khởi tạo qua Registry (gỡ BRK-12):** Dùng trực tiếp `SPLIT_REGISTRY` và `build_model` (thêm `"cornac_mf"` làm mốc đối chiếu ngoài registry); dựng đúng 1 đối tượng split cho mỗi `seed`.
+4. **Thu thập `diagnostics`:** Gọi `ranking_eval(..., return_diagnostics=True)` và gộp `split.diagnostics` với `eval_diagnostics`.
+5. **Import lười Cornac:** Chuyển `import cornac` vào trong `CornacModel.__init__` và `CornacModel.fit`, chỉ nạp khi `"cornac_mf"` được chọn.
 
 ```text
-python compare.py [--split {stratified,temporal}] [--models mf,popularity,cornac_mf]
+python compare.py [--split {stratified,temporal}] [--models mf,popularity,itemknn,cornac_mf]
                   [--factors 10,20,50] [--seeds 1,42,3005] [--out results/]
 ```
-- Mặc định (không tham số) = hành vi v1: `stratified`, `mf,cornac_mf`, 3 factors × 3 seed.
-- `temporal` ⇒ load `fmt="UIRT"`; `stratified` ⇒ `fmt="UIR"`.
-- In bảng DETAILS/SUMMARY như cũ **và** xuất `results/<split>_<yyyymmdd-hhmm>.csv`: `split, model, factors, seed, recall@10, ndcg@10, train_s, rank_s` + diagnostics (`evaluated_users`, `skipped_no_positive_users`, `n_test_raw`, `n_test_kept`, `n_unknown_dropped`).
-- Model không có `factors` (Popularity) chạy 1 lần mỗi seed. Không viết adapter Cornac cho Popularity/ItemKNN.
-- `.gitignore` `results/`, trừ `results/final_*.csv`.
+- Mặc định (không tham số) = hành vi v1: `--split stratified`, `--models mf,cornac_mf`, 3 `factors` (`10,20,50`) × 3 `seeds` (`1,42,3005`).
+- Định dạng dữ liệu tự động: `--split temporal` nạp `fmt="UIRT"`; `--split stratified` nạp `fmt="UIR"`.
+- Xuất báo cáo & CSV 13 cột (`CSV_COLUMNS`): In bảng `DETAILS` và `SUMMARY` ra console, đồng thời ghi `results/<split>_<yyyymmdd-hhmm>.csv` gồm: `split, model, factors, seed, recall@10, ndcg@10, train_s, rank_s, evaluated_users, skipped_no_positive_users, n_test_raw, n_test_kept, n_unknown_dropped`.
+- Mô hình không dùng `factors` (`popularity`, `itemknn`): Chỉ chạy 1 lần mỗi `seed` (không lặp theo `--factors`); giá trị `factors` hiển thị `"-"` trên console và xuất chuỗi rỗng `""` trong CSV. Không viết adapter Cornac cho `popularity` và `itemknn`.
+- Git ignore: Bỏ qua thư mục `results/`, chỉ giữ ngoại lệ `!results/final_*.csv`.
 
 ---
 

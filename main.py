@@ -10,18 +10,15 @@ for _s in (sys.stdout, sys.stderr):
         except Exception:
             pass
 
-from implement import eval_methods as eval_pkg
-from implement import models as models_pkg
 from implement.datasets import movielens
-from implement.eval_methods import StratifiedSplit, TemporalSplit
+from implement.eval_methods import SPLIT_REGISTRY
 from implement.metrics import NDCG, Recall
-from implement.models import MF
-from implement.models.popularity import PopularityRecommender
+from implement.models import MODEL_REGISTRY, build_model
 from implement.serving.app import App
 
 
 def _create_split(split_name: str, data, seed: int, test_size: float, fmt: str):
-    """Khởi tạo phương pháp chia dữ liệu từ registry hoặc fallback nội bộ.
+    """Khởi tạo phương pháp chia dữ liệu từ SPLIT_REGISTRY.
 
     Parameters
     ----------
@@ -41,22 +38,17 @@ def _create_split(split_name: str, data, seed: int, test_size: float, fmt: str):
     BaseMethod
         Đối tượng phương pháp đánh giá đã sẵn sàng.
     """
-    registry = getattr(
-        eval_pkg,
-        "SPLIT_REGISTRY",
-        {"stratified": StratifiedSplit, "temporal": TemporalSplit},
-    )
-    if split_name not in registry:
+    if split_name not in SPLIT_REGISTRY:
         raise ValueError(
             f"Phương pháp chia '{split_name}' không hợp lệ. "
-            f"Chọn một trong: {list(registry.keys())}"
+            f"Chọn một trong: {list(SPLIT_REGISTRY.keys())}"
         )
-    split_cls = registry[split_name]
+    split_cls = SPLIT_REGISTRY[split_name]
     return split_cls(data=data, seed=seed, test_size=test_size, fmt=fmt)
 
 
 def _create_model(model_name: str, factors: int, seed: int):
-    """Khởi tạo mô hình gợi ý từ registry hoặc fallback nội bộ.
+    """Khởi tạo mô hình gợi ý thông qua build_model.
 
     Parameters
     ----------
@@ -72,19 +64,9 @@ def _create_model(model_name: str, factors: int, seed: int):
     Recommender
         Thực thể mô hình gợi ý.
     """
-    build_fn = getattr(models_pkg, "build_model", None)
-    if callable(build_fn):
-        if model_name == "mf":
-            return build_fn(model_name, k=factors, seed=seed)
-        return build_fn(model_name)
-
     if model_name == "mf":
-        return MF(k=factors, seed=seed)
-    if model_name == "popularity":
-        return PopularityRecommender()
-    raise ValueError(
-        f"Mô hình '{model_name}' chưa được hỗ trợ hoặc chưa đăng ký."
-    )
+        return build_model(model_name, k=factors, seed=seed)
+    return build_model(model_name)
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -105,13 +87,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--split",
-        choices=["stratified", "temporal"],
+        choices=list(SPLIT_REGISTRY.keys()),
         default="stratified",
         help="Phương pháp chia tập train/test (mặc định: stratified).",
     )
     parser.add_argument(
         "--model",
-        choices=["mf", "popularity", "itemknn"],
+        choices=list(MODEL_REGISTRY.keys()),
         default="mf",
         help="Thuật toán gợi ý sử dụng (mặc định: mf).",
     )

@@ -61,31 +61,26 @@
 
 ---
 
-### Lỗi phát sinh lúc tích hợp — Sai lệch giữa Báo cáo Đồ án 1 và mã nguồn `compare.py`
+### BRK-13 — Sai lệch giữa Báo cáo Đồ án 1 và mã nguồn `compare.py` khi tích hợp benchmark v2
+- **Trạng thái:** Đã gặp
 - **Ngày / người ghi:** 02/12/2026 — Lê Thanh Phi
-- **Bối cảnh phát hiện:** Đối chiếu mã nguồn `compare.py` v1 (144 dòng) với các mô tả trong Báo cáo Đồ án 1 (Mục 6.1.5, 6.4.2, 6.6) trước khi nâng cấp lên v2.
-- **Các điểm sai lệch / thiếu sót trong v1:**
-  1. **Thiếu kiểm tra ánh xạ ID của Cornac (Mục 6.4.2):** Báo cáo nêu script kiểm tra index trong `CornacDataset` trùng với index nội bộ trên 3 seed và xuất `mapping_checks.json`, nhưng code v1 đưa thẳng `zip(*train_set.uir_tuple)` vào `CornacDataset.from_uir()` mà không có bước xác minh nào.
-  2. **Thiếu cấu hình giới hạn số luồng (Mục 6.1.5):** Báo cáo nêu các biến `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS` được đặt bằng `1` trước khi import thư viện tính toán, nhưng `compare.py` v1 không thiết lập các biến môi trường này.
-  3. **Import cứng thư viện đối chiếu (`cornac`):** `compare.py` import `cornac` ở cấp module (dòng 7–8), khiến toàn bộ tiến trình benchmark phụ thuộc vào `cornac` ngay cả khi người dùng chỉ chạy các mô hình nội bộ (`mf`, `popularity`).
-- **Cách xử lý trong v2:**
-  - Đặt vòng lặp `os.environ.setdefault(..., "1")` cho 4 biến thread ở ngay đầu `compare.py`, trước `import numpy` và trước mọi import từ `implement`.
-  - Chuyển `cornac` sang lazy import bên trong `CornacModel.__init__()` và `CornacModel.fit()`.
-  - Bổ sung `@staticmethod CornacModel._verify_mapping(cornac_dataset, train_set)` trong `fit()` để kiểm tra `num_users`, `num_items` và ánh xạ `0..N-1` của `uid_map`, `iid_map` (ném `RuntimeError` nếu lệch; kiểm tra trong bộ nhớ, không xuất file JSON).
-- **Kết quả kiểm chứng thực tế trên MovieLens (`seed = 1, 42, 3005`):**
-  - **Lần 1 (kiểm chứng sớm trước khi hoàn tất S2.4, 02/12/2026):** Pass 100% (`OK: CornacDataset ID mapping khop 100% tren ca 3 seed (1, 42, 3005).`). Xác nhận `num_users`, `num_items` và toàn bộ ánh xạ `uid_map`, `iid_map` của `CornacDataset.from_uir()` trùng khớp 1-1 (`0..N-1`) với `Dataset` nội bộ, chứng minh số liệu đối chiếu `Cornac MF` ở Đồ án 1 không bị lệch index.
-  - **Lần 2 (khi chạy nghiệm thu `python compare.py` mặc định):** Pass 100%. Lệnh `python compare.py` (18 lượt chạy) và `python compare.py --split temporal ...` (21 lượt chạy) thực thi `_verify_mapping()` qua toàn bộ các lượt `Cornac MF` không phát sinh lỗi; bảng `SUMMARY` khớp Bảng 6.5 và các cột `diagnostics` trong CSV khớp Bảng 6.2.
-
----
-
-### BRK-13+ — *(Mẫu dự phòng cho lỗi phát sinh lúc tích hợp #1 / #2)*
-- **Trạng thái:** Chưa gặp
-- **Ngày / người ghi:**
-- **Thay đổi gây ra:**
+- **Thay đổi gây ra:** Đối chiếu mã nguồn `compare.py` v1 (144 dòng) với các mô tả trong Báo cáo Đồ án 1 (Mục 6.1.5, 6.4.2, 6.6) trước khi mở rộng trình benchmark sang đa mô hình (`mf`, `popularity`, `itemknn`, `cornac_mf`) và đa phương pháp chia dữ liệu (`stratified`, `temporal`) ở v2.
 - **Test làm lộ lỗi & Traceback:**
+  - *Cơ chế phát hiện:* Không phát sinh exception crash ở v1 mà lộ ra qua rà soát đối chiếu code–báo cáo (task T0.7) và được khóa hành vi bằng bộ kiểm thử tự động trong `tests/test_compare.py` (kiểm tra cấu hình biến môi trường số luồng, lazy import `cornac` và kiểm tra ánh xạ ID qua `CornacModel._verify_mapping`).
+  - *Kết quả kiểm chứng thực tế trên MovieLens (`seed = 1, 42, 3005`):*
+    - **Lần 1 (02/12/2026, kiểm chứng sớm trước khi chốt S2.4):** Pass 100% (`OK: CornacDataset ID mapping khop 100% tren ca 3 seed (1, 42, 3005).`), xác nhận `num_users`, `num_items` và ánh xạ `uid_map`, `iid_map` của `CornacDataset.from_uir()` trùng khớp 1-1 (`0..N-1`) với `Dataset` nội bộ.
+    - **Lần 2 (nghiệm thu CLI sau tích hợp):** Pass 100% trên cả lệnh mặc định `python compare.py` (18 lượt chạy) lẫn `python compare.py --split temporal ...` (21 lượt chạy); bảng `SUMMARY` khớp Bảng 6.5 và các cột `diagnostics` trong CSV khớp Bảng 6.2 của Báo cáo Đồ án 1.
 - **Cái gì vỡ:**
-- **Nguyên nhân gốc:**
+  1. **Thiếu kiểm tra ánh xạ ID của Cornac (Mục 6.4.2):** Báo cáo nêu script kiểm tra index trong `CornacDataset` trùng index nội bộ trên 3 seed và xuất `mapping_checks.json`, nhưng `compare.py` v1 truyền thẳng `zip(*train_set.uir_tuple)` vào `CornacDataset.from_uir()` mà không có bước xác minh nào, tiềm ẩn rủi ro lệch chỉ số âm thầm nếu thư viện thay đổi thứ tự lập chỉ mục.
+  2. **Thiếu cấu hình giới hạn số luồng (Mục 6.1.5):** Báo cáo nêu các biến `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS` được đặt bằng `1` trước khi import thư viện tính toán, nhưng mã nguồn v1 không thiết lập các biến này.
+  3. **Phụ thuộc cứng vào `cornac`:** `compare.py` v1 đặt `import cornac` ở cấp module (dòng 7–8), khiến toàn bộ tiến trình benchmark phụ thuộc vào thư viện đối chiếu bên ngoài ngay cả khi người dùng chỉ chạy các mô hình nội bộ (`mf`, `popularity`, `itemknn`).
+- **Nguyên nhân gốc:** `compare.py` v1 được viết như một kịch bản thử nghiệm đơn lẻ cho Đồ án 1, ngầm giả định `CornacDataset.from_uir()` luôn bảo toàn thứ tự chỉ số nguyên `0..N-1` đầu vào và giả định thư viện `cornac` luôn cần nạp sẵn cho mọi kịch bản thực nghiệm.
 - **Nguyên tắc SOLID/OOP liên quan:**
+  - **Dependency Inversion Principle (DIP) & Interface Segregation Principle (ISP):** Module điều phối benchmark (`compare.py`) bị ràng buộc cứng (`eager import`) vào thư viện đối chiếu ngoại vi (`cornac`) ngay cấp module thay vì chỉ nạp bên trong thành phần adapter `CornacModel` khi mô hình này thực sự được chọn.
+  - **Encapsulation & Defensive Programming (Lập trình phòng vệ):** Lớp adapter `CornacModel` chưa tự đóng gói cơ chế kiểm tra bất biến (`invariant check`) của bảng ánh xạ ID ngay sau khi chuyển đổi dữ liệu sang định dạng của thư viện ngoài.
 - **Cách sửa:**
-- **Nếu thiết kế lại v1 thì sẽ làm gì:**
-- **Commit / PR:**
+  - Đặt vòng lặp `os.environ.setdefault(..., "1")` cho 4 biến môi trường (`OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS`, `NUMEXPR_NUM_THREADS`) ở ngay đầu `compare.py`, trước `import numpy` và trước mọi import từ `implement`.
+  - Chuyển `import cornac` sang cơ chế lazy import bên trong `CornacModel.__init__()` và `CornacModel.fit()`.
+  - Bổ sung `@staticmethod CornacModel._verify_mapping(cornac_dataset, train_set)` trong `fit()` để đối chiếu `num_users`, `num_items` và ánh xạ `0..N-1` của `uid_map`, `iid_map` (ném `RuntimeError` nếu lệch; kiểm tra trực tiếp trong bộ nhớ thay vì xuất file JSON).
+- **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách adapter của thư viện đối chiếu (`CornacModel`) thành module riêng với cơ chế lazy import ngay từ đầu, tích hợp sẵn hàm kiểm tra bất biến ánh xạ ID (`_verify_mapping`) bên trong bước dựng dataset của adapter, và thiết lập biến môi trường giới hạn luồng tại điểm khởi chạy benchmark trước khi nạp các thư viện tính toán số học.
+- **Commit / PR:** PR #34 (`652a846`)

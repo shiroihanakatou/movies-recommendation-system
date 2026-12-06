@@ -128,13 +128,13 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 
 | ID | Việc | Owner | P | h |
 |---|---|---|---|---|
-| X3.1 | Chạy lưới thí nghiệm trên **một máy**, ghi CPU/RAM/phiên bản thư viện | Phát | P0 | 3 |
-| X3.2 | Chốt `results/final_stratified.csv`, `final_temporal.csv` | Phát | P0 | 0.5 |
+| ~~X3.1~~ | Chạy lưới thí nghiệm trên **một máy**, ghi CPU/RAM/phiên bản thư viện | Phát | P0 | 3 |
+| ~~X3.2~~ | Chốt `results/final_stratified.csv`, `final_temporal.csv` | Phát | P0 | 0.5 |
 | ~~X3.3~~ | Biểu đồ so sánh model × split (phong cách hình 6.1-6.3 đồ án 1) | Thái | P1 | 4 |
 | ~~X3.4~~ | Phân tích: temporal làm điểm đổi thế nào? MF có thắng Popularity không? Tỷ lệ unknown bị loại? | Thái + Hưng | P0 | 3 |
-| X3.5 | Soát toàn bộ thư mục docs/BREAKAGE_LOG/*.md: đảm bảo đủ ≥ 5 mục BRK, mỗi mục đều có test đỏ + traceback thật, rồi tổng hợp thành chương Nhật ký vỡ trong báo cáo. | Phi | P0 | 1 |
-| X3.6 | Cập nhật README (bảng kết quả, trạng thái tính năng) | Phi | P0 | 1.5 |
-| X3.7 | **Code freeze 06/12.** Chỉ sửa lỗi chặn demo | Phi | P0 | |
+| ~~X3.5~~ | Soát toàn bộ thư mục docs/BREAKAGE_LOG/*.md: đảm bảo đủ ≥ 5 mục BRK, mỗi mục đều có test đỏ + traceback thật, rồi tổng hợp thành chương Nhật ký vỡ trong báo cáo. | Phi | P0 | 1 |
+| ~~X3.6~~ | Cập nhật README (bảng kết quả, trạng thái tính năng) | Phi | P0 | 1.5 |
+| ~~X3.7~~ | **Code freeze 06/12.** Chỉ sửa lỗi chặn demo | Phi | P0 | |
 
 ### Phase 4 (07-09/12): xem mục 5
 
@@ -211,5 +211,5 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 | Tích hợp #1 | ✅ | |
 | 2: Tính năng | ✅ | Có bổ sung model ItemKNN|
 | Tích hợp #2 | ✅ | |
-| 3: Thí nghiệm | ⬜ | |
+| 3: Thí nghiệm | ✅ | |
 | 4: Báo cáo & nộp | ⬜ | |

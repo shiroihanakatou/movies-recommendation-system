@@ -22,7 +22,7 @@
 - **Nguyên nhân gốc:**
      - Trong v1 với mô hình `MF`, điểm dự đoán là số thực liên tục $\hat{r}_{ui} \in \mathbb{R}$ tính từ tích vô hướng vector ma trận thực, xác suất hòa điểm là cực kỳ thấp ($< 10^{-6}$). Vì vậy, v1 đã chọn dùng `np.argpartition` để tối ưu $O(N + K \log K)$ mà không tính đến bài toán hòa điểm (tie-break).
      - Sang v2, mô hình `Popularity` đếm số lượng nguyên (`counts` là số nguyên), dẫn đến hàng loạt item hòa điểm cùng lúc.
-- **Nguyên tắc SOLID/OOP liên quan:** LSP (Liskov Substitution Principle):** `PopularityRecommender` kế thừa từ `Recommender` nhưng không đảm bảo được hợp đồng về tính tất định như kỳ vọng của client.
+- **Nguyên tắc SOLID/OOP liên quan:** **LSP (Liskov Substitution Principle):** `PopularityRecommender` kế thừa từ `Recommender` nhưng không đảm bảo được hợp đồng về tính tất định như kỳ vọng của client.
 - **Cách sửa:**
      1. Trong `Recommender.rank()`, chuyển sang thuật toán sắp xếp đa khóa ổn định với `np.lexsort`:
           ```python
@@ -36,7 +36,7 @@
      2. Ở `PopularityRecommender.score()`, cộng thêm một lượng epsilon cực nhỏ phụ thuộc vào index: `counts + 1e-6 * (num_items - idx) / num_items` (lưu ý trả về `float64` để tránh mất độ chính xác).
      - *Đánh đổi:* Độ phức tạp thuật toán tăng từ $O(N + K \log K)$ lên $O(N \log N)$ đối với trường hợp `k > 0`, nhưng đổi lại tính đúng đắn và tất định 100%.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Quy định rõ ràng trong đặc tả của `Recommender.rank` về luật phá vỡ thế hòa điểm (Tie-breaking Policy) ngay từ đầu.
-- **Commit / PR:** PR #37 (`f5f3cff`)
+- **Commit / PR:** `Model_Phase2` (test đỏ: `266651c`, `a282a9b`; sửa lỗi: `f5f3cff`)
 
 ---
 
@@ -67,9 +67,9 @@
 - **Nguyên nhân gốc:** 
      - V1 ngầm định mọi `Recommender` đều là mô hình dự đoán điểm đánh giá (Rating Prediction).
      - Lớp cơ sở `Recommender` ôm đồm cả hai trách nhiệm (Rating và Ranking) trong cùng một hợp đồng, đồng thời bị kết hợp chặt (tight coupling) vào metadata cụ thể của `Dataset`.
-- **Nguyên tắc SOLID/OOP liên quan:** 
-     - V1 ngầm định mọi `Recommender` đều là mô hình dự đoán điểm đánh giá (Rating Prediction).
-     - Lớp cơ sở `Recommender` ôm đồm cả hai trách nhiệm (Rating và Ranking) trong cùng một hợp đồng, đồng thời bị kết hợp chặt (tight coupling) vào metadata cụ thể của `Dataset`.
+- **Nguyên tắc SOLID/OOP liên quan:**
+     - **LSP (Liskov Substitution Principle):** `PopularityRecommender` và `ItemKNN` là lớp con của `Recommender`, nhưng không thể thực hiện hành vi `rate()` hợp lệ như lớp cha.
+     - **ISP (Interface Segregation Principle):** Giao diện `Recommender` bị phình to (Fat Interface) khi gộp chung trách nhiệm Rating Prediction và Ranking, đồng thời phụ thuộc chặt vào metadata rating của `Dataset`.
 - **Cách sửa:**
      1. Thêm cờ thuộc tính ở lớp cha `Recommender`:
           ```python
@@ -86,16 +86,19 @@
                f"Mô hình '{self.name}' chỉ hỗ trợ xếp hạng (ranking), không hỗ trợ dự đoán điểm (rating)."
           )
           ```
-     4. Trong `Recommender.fit()`: Không đọc cứng thuộc tính, dùng `getattr(...)`:
+     4. Trong `Recommender.fit()`: giữ bước kiểm tra rỗng chạy trước, đọc metadata qua `getattr(...)` và tự tính dự phòng `min_rating`, `max_rating`, `global_mean` từ `train_set.uir_tuple[2]` khi thiếu:
           ```python
           self.min_rating = getattr(train_set, "min_rating", None)
           self.max_rating = getattr(train_set, "max_rating", None)
           self.global_mean = getattr(train_set, "global_mean", None)
-          if self.global_mean is None and hasattr(train_set, "uir_tuple") and len(train_set.uir_tuple) >= 3:
-          self.global_mean = float(np.mean(train_set.uir_tuple[2]))
+          if (self.min_rating is None or self.max_rating is None or self.global_mean is None) and hasattr(train_set, "uir_tuple"):
+               ratings = np.asarray(train_set.uir_tuple[2], dtype=np.float64)
+               if self.min_rating is None: self.min_rating = float(np.min(ratings))
+               if self.max_rating is None: self.max_rating = float(np.max(ratings))
+               if self.global_mean is None: self.global_mean = float(np.mean(ratings))
           ```
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Tách `Recommender` thành hai giao diện riêng biệt: `RankingRecommender` và `RatingRecommender` (hoặc sử dụng Protocol/Mixin riêng cho tính năng rating).
-- **Commit / PR:** PR #37 (`f5f3cff`)
+- **Commit / PR:** `Model_Phase2` (test đỏ: `266651c`, `a282a9b`; sửa lỗi: `f5f3cff`)
 
 ---
 
@@ -120,4 +123,4 @@
   - Trong `ItemKNN.fit()`, sao lưu riêng ma trận lịch sử tương tác vào thuộc tính `self.user_history = X` (không nằm trong `ignored_attrs`).
   - Trong `ItemKNN.score()`, truy xuất `self.user_history.getrow(user_idx)` thay vì `self.train_set.csr_matrix`.
 - **Nếu thiết kế lại v1 thì sẽ làm gì:** Cung cấp hook method (ví dụ `_get_ignored_attrs()`) ở lớp cha `Recommender` để từng lớp con tự quyết định danh sách thuộc tính cần bỏ qua khi lưu snapshot.
-- **Commit / PR:** PR #37 (`7ebd87b`)
+- **Commit / PR:** `Model_Phase2` (commit `7ebd87b`)

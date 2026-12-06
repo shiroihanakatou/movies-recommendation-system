@@ -35,21 +35,6 @@ results/*
 !results/.gitkeep
 !results/final_*.csv
 
-# LaTeX build artifacts (report-v2)
-report-v2/**/*.aux
-report-v2/*.aux
-report-v2/*.log
-report-v2/*.out
-report-v2/*.toc
-report-v2/*.lof
-report-v2/*.lot
-report-v2/*.bbl
-report-v2/*.blg
-report-v2/*.fdb_latexmk
-report-v2/*.fls
-report-v2/*.synctex.gz
-report-v2/main.pdf
-
 # LaTeX build artifacts (nhánh report)
 report/**/*.aux
 report/*.log

@@ -57,7 +57,7 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | [x] | B0.3 | Nhắn cả nhóm: tên nhánh `feat/report-<tên>-<phần>`, lệnh biên dịch, các cổng G0–G7; **điền giờ T** | Phi | P0 | 0,25 | |
 | [x] | B0.4 | Soát `docs/BREAKAGE_LOG/<tên>.md` của mình: mỗi BRK sẽ đưa vào chương phải có test đỏ + traceback nguyên văn. Thiếu thì tái hiện ngay: checkout commit ngay trước PR sửa (hoặc tag `v1.0-do-an-1`), chạy lại test đỏ, dán traceback vào log. BRK nào không tái hiện được thì chỉ nêu trong bảng tổng hợp, không đưa vào phân tích chi tiết (RG5) | Mỗi người | P0 | 0,5 | X3.5, RG5 |
 | [x] | B0.5 | Tạo nhánh cá nhân từ `report` (sau G0), kéo khung, biên dịch thử | Mỗi người | P0 | 0,25 | |
-| [ ] | B0.6 | UML Service/CLI Before/After → `figures/phi/` (làm tối CN để dồn tải khỏi Thứ Hai) | Phi | P0 | 2 | R4.1 |
+| [x] | B0.6 | UML Service/CLI Before/After → `figures/phi/` (làm tối CN để dồn tải khỏi Thứ Hai) | Phi | P0 | 2 | R4.1 |
 
 ### Phase B1: Thứ Hai 07/12 (viết chương), G1 lúc 12:00 và G2 lúc 21:00
 

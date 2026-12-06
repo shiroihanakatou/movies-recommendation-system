@@ -1,0 +1,66 @@
+\documentclass[12pt,a4paper]{report}
+\input{preamble}
+\input{macros}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\large TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\\
+    ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
+    \vfill
+    {\Large\bfseries BÁO CÁO ĐỒ ÁN 2\par}
+    \vspace{1cm}
+    {\huge\bfseries HỆ THỐNG GỢI Ý PHIM\par}
+    \vspace{0.5cm}
+    {\large Mở rộng đánh giá theo thời gian và mô hình xếp hạng\par}
+    \vfill
+    {\Large\bfseries FMM team\par}
+    \vspace{0.5cm}
+    \begin{tabular}{ll}
+        25122003 & Lê Thanh Phi \\
+        25122007 & Trần Đình Hưng \\
+        25122015 & Nguyễn Quốc Thái \\
+        25122034 & Vương Thành Phát
+    \end{tabular}
+    \vfill
+    {\large GVHD: TS. Lê Trung Hoàng\par}
+    \vspace{1cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Mở đầu}
+\input{chapters/00_intro}
+
+\chapter{Data Layer v2}
+\input{chapters/01_data}
+
+\chapter{Evaluation Layer v2}
+\input{chapters/02_evaluation}
+
+\chapter{Model Layer v2}
+\input{chapters/03_model}
+
+\chapter{Service, CLI và Benchmark}
+\input{chapters/04_service_wrapper}
+
+\chapter{Nhật ký Vỡ và Sửa chữa Kiến trúc}
+\input{chapters/05_breakage_log}
+
+\chapter{Thực nghiệm và Phân tích Kết quả}
+\input{chapters/06_experiments_wrapper}
+
+\chapter{Kết luận và Hướng phát triển}
+\input{chapters/07_conclusion}
+
+\nocite{*}
+\bibliographystyle{IEEEtran}
+\bibliography{references,bib/phat,bib/thai,bib/hung}
+
+\end{document}

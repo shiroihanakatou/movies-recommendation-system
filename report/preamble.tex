@@ -1,0 +1,37 @@
+% Engine: XeLaTeX. Build from this directory with `latexmk -xelatex main.tex`.
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setmonofont{Consolas}
+\usepackage[main=vietnamese,english]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{fvextra}
+\usepackage{hyperref}
+
+\sisetup{
+    output-decimal-marker = {,},
+    group-separator = {.},
+    group-minimum-digits = 4,
+    group-digits = integer
+}
+
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{
+    fontsize=\small,
+    breaklines=true,
+    frame=single
+}
+\DefineVerbatimEnvironment{traceback}{Verbatim}{
+    fontsize=\small,
+    breaklines=true,
+    frame=single
+}
+
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}

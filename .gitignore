@@ -36,6 +36,7 @@ results/*
 !results/final_*.csv
 
 # LaTeX build artifacts
+report-v2/**/*.aux
 report-v2/*.aux
 report-v2/*.log
 report-v2/*.out

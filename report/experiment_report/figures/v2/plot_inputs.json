@@ -1,0 +1,23 @@
+{
+  "inputs": [
+    {
+      "path": "D:\\python_trong_lop\\HCMUS - OOP\\recomendation_system\\movies-recommendation-system\\results\\final_stratified.csv",
+      "sha256": "4bc16e89f0f88560af5f45b34c4010b38ae474e1cbe31584206edb232f1856ea"
+    },
+    {
+      "path": "D:\\python_trong_lop\\HCMUS - OOP\\recomendation_system\\movies-recommendation-system\\results\\final_temporal.csv",
+      "sha256": "5bb9fe3f8582944ecf33a7b0fca675966b36e8f7cf9e838323402a2e09376827"
+    }
+  ],
+  "seeds": [
+    1,
+    42,
+    3005
+  ],
+  "sd": "sample standard deviation (ddof=1)",
+  "notes": [
+    "CSV không chứng minh các lượt chạy có cùng máy và hyperparameter. Người chạy cần xác nhận.",
+    "factors rỗng của ItemKNN không biểu thị số láng giềng; đối chiếu cấu hình thực nghiệm.",
+    "rank_s đo ranking_eval, gồm ranking và tính metric."
+  ]
+}

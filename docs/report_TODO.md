@@ -208,7 +208,7 @@ Thứ tự cắt khi thiếu thời gian: **P2 trước** (script sinh bảng, t
 
 | Cổng / Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| G0: khung biên dịch (B0) | ⬜ | |
+| G0: khung biên dịch (B0) | ✅ | |
 | G1: UML ×4 + `tables/` (12:00 Thứ Hai) | ⬜ | |
 | G2: mọi PR chương đã mở (21:00 Thứ Hai) | ⬜ | |
 | G3: mọi PR đã merge (12:00 Thứ Ba) | ⬜ | |

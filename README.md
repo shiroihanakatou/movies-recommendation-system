@@ -27,16 +27,14 @@ Hệ thống gợi ý phim trên bộ dữ liệu **MovieLens**, tổ chức the
 
 | Tính năng | Tầng ảnh hưởng | Trạng thái |
 |---|---|---|
-| Giữ `timestamp` (định dạng `UIRT`) | Data | 🚧 Đang phát triển |
-| `TemporalSplit`: tập test là các tương tác muộn nhất của từng user | Evaluation | 🚧 Đang phát triển |
-| `diagnostics` chuẩn hóa (số unknown bị loại, số user được chấm, ...) | Evaluation | 🚧 Đang phát triển |
-| `PopularityRecommender` (baseline) | Model | 🚧 Đang phát triển |
-| `ItemKNN` | Model | ⬜ Tùy chọn |
-| `Recommender.predicts_rating`, `rank()` tie-break ổn định | Model | 🚧 Đang phát triển |
-| CLI có tham số (`--split`, `--model`, ...) | Service | 🚧 Đang phát triển |
-| `compare.py` đa model / đa split, xuất CSV | Benchmark | 🚧 Đang phát triển |
-
-> Cập nhật cột *Trạng thái* (✅ / 🚧 / ⬜) khi từng mục được merge vào `main`.
+| Giữ `timestamp` (định dạng `UIRT`) | Data | ✅ Đã phát triển |
+| `TemporalSplit`: tập test là các tương tác muộn nhất của từng user | Evaluation | ✅ Đã phát triển |
+| `diagnostics` chuẩn hóa (số unknown bị loại, số user được chấm, ...) | Evaluation | ✅ Đã phát triển |
+| `PopularityRecommender` (baseline) | Model | ✅ Đã phát triển |
+| `ItemKNN` | Model | ✅ Đã phát triển |
+| `Recommender.predicts_rating`, `rank()` tie-break ổn định | Model | ✅ Đã phát triển |
+| CLI có tham số (`--split`, `--model`, ...) | Service | ✅ Đã phát triển |
+| `compare.py` đa model / đa split, xuất CSV | Benchmark | ✅ Đã phát triển |
 
 **Cam kết tương thích ngược:** chạy `python main.py` không tham số cho kết quả giống v1 (được khóa bằng *golden test*).
 
@@ -84,7 +82,7 @@ Các tầng:
 │   │   ├── recommender.py     # Lớp trừu tượng Recommender
 │   │   ├── mf/                # Matrix Factorization
 │   │   ├── popularity/        # Popularity baseline (v2)
-│   │   └── itemknn/           # ItemKNN (v2, tùy chọn)
+│   │   └── itemknn/           # ItemKNN (v2)
 │   ├── serving/               # App (train → save → load → phục vụ)
 │   └── utils/                 # Hàm tiện ích dùng chung
 ├── tests/                     # Unit test + golden test
@@ -209,8 +207,6 @@ python -m unittest discover -s tests -p "test*.py"
 RUN_SLOW=1 python -m unittest discover -s tests -p "test*.py"        # Linux/macOS
 $env:RUN_SLOW=1; python -m unittest discover -s tests -p "test*.py"  # Windows PowerShell
 ```
-
-> Mỗi thư mục con của `tests/` (`experiment/`, `model/`, `serving/`, `eval_methods/`) phải có `__init__.py`, nếu không lệnh trên sẽ bỏ qua test trong đó.
 
 `tests/test_golden_v1.py` khóa hành vi của v1 (số interaction train/test, số user được chấm, điểm MF). Mọi thay đổi làm lệch các số này phải được giải thích trong `docs/BREAKAGE_LOG.md`.
 

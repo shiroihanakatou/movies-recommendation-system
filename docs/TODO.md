@@ -104,7 +104,7 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 | ~~S1.2~~ | ~~Test user lạ / `k` sai~~ **đã có sẵn** trong `test_app.py`, không làm | | 0 |
 | ~~S1.5~~ | `tests/test_package_imports.py`: `import implement` và `assert hasattr(implement, "Experiment")` (khóa `try/except` nuốt lỗi ở `implement/__init__.py`); sau khi có registry thì kiểm import được `MODEL_REGISTRY`, `SPLIT_REGISTRY` | P1 | 0.5 |
 | ~~S1.3~~ | Review PR cả nhóm (~1 giờ/ngày); Ghi BRK-4 và BRK-12 (kèm traceback test đỏ) vào docs/BREAKAGE_LOG/phi.md | P0 | 5 |
-| S1.4 | **Tích hợp #1:** merge hết, full test + `python main.py` (chế độ v1) không đổi hành vi | P0 | 2 |
+| ~~S1.4~~ | **Tích hợp #1:** merge hết, full test + `python main.py` (chế độ v1) không đổi hành vi | P0 | 2 |
 
 ### Phase 2 (30/11-03/12)
 
@@ -130,8 +130,8 @@ Họp 10 phút mỗi tối. Bị chặn quá 3 giờ thì báo ngay.
 |---|---|---|---|---|
 | X3.1 | Chạy lưới thí nghiệm trên **một máy**, ghi CPU/RAM/phiên bản thư viện | Phát | P0 | 3 |
 | X3.2 | Chốt `results/final_stratified.csv`, `final_temporal.csv` | Phát | P0 | 0.5 |
-| X3.3 | Biểu đồ so sánh model × split (phong cách hình 6.1-6.3 đồ án 1) | Thái | P1 | 4 |
-| X3.4 | Phân tích: temporal làm điểm đổi thế nào? MF có thắng Popularity không? Tỷ lệ unknown bị loại? | Thái + Hưng | P0 | 3 |
+| ~~X3.3~~ | Biểu đồ so sánh model × split (phong cách hình 6.1-6.3 đồ án 1) | Thái | P1 | 4 |
+| ~~X3.4~~ | Phân tích: temporal làm điểm đổi thế nào? MF có thắng Popularity không? Tỷ lệ unknown bị loại? | Thái + Hưng | P0 | 3 |
 | X3.5 | Soát toàn bộ thư mục docs/BREAKAGE_LOG/*.md: đảm bảo đủ ≥ 5 mục BRK, mỗi mục đều có test đỏ + traceback thật, rồi tổng hợp thành chương Nhật ký vỡ trong báo cáo. | Phi | P0 | 1 |
 | X3.6 | Cập nhật README (bảng kết quả, trạng thái tính năng) | Phi | P0 | 1.5 |
 | X3.7 | **Code freeze 06/12.** Chỉ sửa lỗi chặn demo | Phi | P0 | |

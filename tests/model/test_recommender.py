@@ -228,5 +228,41 @@ class TestRecommenderCases(unittest.TestCase):
                has_user_warning = any(issubclass(w.category, UserWarning) for w in recorded_warnings)
                self.assertTrue(has_user_warning)
 
+     # Tie-breaking determinism (BRK-5)
+     def test_rank_tie_break_prefers_smaller_position(self):
+          """Khi các item bằng điểm, rank() phải ưu tiên vị trí nhỏ hơn"""
+          tie_model = EqualScoreRecommender().fit(self.dataset)
+
+          ranked_all, _ = tie_model.rank(user_idx=0, k=-1)
+          np.testing.assert_array_equal(ranked_all, np.array([0, 1, 2]))
+
+          ranked_top2, _ = tie_model.rank(user_idx=0, k=2)
+          np.testing.assert_array_equal(ranked_top2, np.array([0, 1]))
+
+     # Fit without precomputed rating metadata (BRK-6)
+     def test_fit_works_without_precomputed_rating_metadata(self):
+          """fit() phải tự xử lí khi Dataset chưa gắn min_rating/max_rating/global_mean"""
+
+          raw_dataset = Dataset.from_uir(self.data, seed=42)
+          model = ConcreteRecommender()
+          model.fit(raw_dataset)
+
+          self.assertTrue(model.is_fitted)
+          self.assertAlmostEqual(model.min_rating, 1.0)
+          self.assertAlmostEqual(model.max_rating, 5.0)
+          self.assertAlmostEqual(model.global_mean, 3.0)
+
+
+class EqualScoreRecommender(Recommender):
+     """Mô hình giả lập luôn trả về điểm bằng nhau cho mọi item để test tie-break"""
+
+     def __init__(self, name = "EqualScoreRecommender"):
+          super().__init__(name = name)
+
+     def score(self, user_idx, item_idx = None):
+          if item_idx is not None:
+               return 1.0
+          return np.ones(self.num_items, dtype = np.float64)
+
 if __name__ == "__main__":
      unittest.main()

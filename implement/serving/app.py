@@ -58,8 +58,8 @@ class App:
             raise TypeError("data phải là iterable các bản ghi (user, item, rating).") from error
         if not records:
             raise ValueError("data không được rỗng.")
-        if any(not isinstance(record, (tuple, list)) or len(record) != 3 for record in records):
-            raise ValueError("Mỗi bản ghi trong data phải có dạng (user, item, rating).")
+        if any(not isinstance(record, (tuple, list)) or len(record) not in (3, 4) for record in records):
+            raise ValueError("Mỗi bản ghi trong data phải có dạng (user, item, rating) hoặc (user, item, rating, timestamp).")
 
         Experiment(
             eval_method=self._eval_method,

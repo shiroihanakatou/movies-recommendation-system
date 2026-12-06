@@ -1,8 +1,8 @@
 # TODO_report v2: Phân công, lịch và cut-line cho báo cáo (06/12 – 09/12)
 
-> **Hôm nay:** 06/12/2026 (Chủ nhật, ngày code freeze). **Hạn nộp giả định:** ~09/12/2026 (theo `TODO.md`).
+> **Hôm nay:** 06/12/2026 (Chủ nhật, ngày code freeze). **Hạn nộp đã xác nhận:** 22:00 ngày 09/12/2026.
 
-> **Giờ nộp thật:** `T = __:__ ngày 09/12` *(Phi điền ngay ở B0.3; mọi mốc "T−x" bên dưới tính từ đây. Nếu hạn thật khác, dời các mốc theo tỷ lệ.)*
+> **Giờ nộp thật:** `T = 22:00 ngày 09/12/2026` *(mọi mốc "T−x" bên dưới tính từ đây.)*
 
 > **Căn cứ:** `docs/report_SPEC.md` (cấu trúc, quy ước, nội dung bắt buộc), `docs/TODO.md` mục 5 (R4.1–R4.7), `docs/SPEC.md` mục 8, `README.md` mục 13.
 
@@ -30,9 +30,9 @@
 | **G2** | Thứ Hai 07/12, 21:00 | **Mọi PR chương đã mở** (bản nháp đầy đủ, có thể còn `\tbd` ở chỗ phụ) | Mỗi người |
 | **G3** | Thứ Ba 08/12, 12:00 | Mọi PR đã merge vào `report`; `report` biên dịch sạch | Phi |
 | **G4** | Thứ Ba 08/12, 22:00 | R4.3 + R4.4 xong; lỗi tìm được đã sửa và merge | Phi + cả nhóm |
-| **G5** | Thứ Tư 09/12, T−6h | **Report freeze**: ngừng viết thêm | Phi |
-| **G6** | Thứ Tư 09/12, T−3h | Bản PDF cuối `report/BaoCao_DoAn2_FMM.pdf` đã biên dịch và qua checklist mục 7 | Phi |
-| **G7** | Thứ Tư 09/12, T−1h | **Đã nộp** và xác nhận nộp thành công (còn dư 1 giờ, không lặp lại "4 phút 44 giây") | Phi |
+| **G5** | Thứ Tư 09/12, 16:00 (T−6h) | **Report freeze**: ngừng viết thêm | Phi |
+| **G6** | Thứ Tư 09/12, 19:00 (T−3h) | Bản PDF cuối `report/BaoCao_DoAn2_FMM.pdf` đã biên dịch và qua checklist mục 7 | Phi |
+| **G7** | Thứ Tư 09/12, 21:00 (T−1h) | **Đã nộp** và xác nhận nộp thành công (còn dư 1 giờ, không lặp lại "4 phút 44 giây") | Phi |
 
 Phụ thuộc chính:
 
@@ -54,7 +54,7 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 |---|---|---|---|---|---|---|
 | [x] | B0.1 | Xác nhận `main` xanh (full test) và code freeze; tạo nhánh `report` từ `main`; commit `.gitignore` (`report_SPEC` 1.2, nhớ `report/**/*.aux`) | Phi | P0 | 0,25 | |
 | [x] | B0.2 | **Dựng khung biên dịch** (ai cũng bị chặn nếu thiếu): `main.tex` (trang bìa: tên đề tài, FMM team, 4 MSSV, GVHD TS. Lê Trung Hoàng, lấy từ README mục 13; mục lục; danh mục hình/bảng; tài liệu tham khảo), `preamble.tex` (chốt engine + font tiếng Việt, `\num` dấu phẩy/dấu chấm nghìn, môi trường hiển thị code/traceback), `macros.tex` (`\code`, `\brk`, `\tbd`), `references.bib`, `bib/*.bib` rỗng, 2 tệp wrapper, **stub cho mọi `chapters/*.tex`** (chỉ `\section` + nhãn `sec:<tên>_…` + `\tbd`), `figures/<tên>/.gitkeep`. **Biên dịch thử sạch**, kèm một đoạn traceback chứa chữ có dấu ("dạng", "không tồn tại") | Phi | P0 | 2,5 | R4.3 (một phần) |
-| [ ] | B0.3 | Nhắn cả nhóm: tên nhánh `feat/report-<tên>-<phần>`, lệnh biên dịch, các cổng G0–G7; **điền giờ T** | Phi | P0 | 0,25 | |
+| [x] | B0.3 | Nhắn cả nhóm: tên nhánh `feat/report-<tên>-<phần>`, lệnh biên dịch, các cổng G0–G7; **điền giờ T** | Phi | P0 | 0,25 | |
 | [ ] | B0.4 | Soát `docs/BREAKAGE_LOG/<tên>.md` của mình: mỗi BRK sẽ đưa vào chương phải có test đỏ + traceback nguyên văn. Thiếu thì tái hiện ngay: checkout commit ngay trước PR sửa (hoặc tag `v1.0-do-an-1`), chạy lại test đỏ, dán traceback vào log. BRK nào không tái hiện được thì chỉ nêu trong bảng tổng hợp, không đưa vào phân tích chi tiết (RG5) | Mỗi người | P0 | 0,5 | X3.5, RG5 |
 | [ ] | B0.5 | Tạo nhánh cá nhân từ `report` (sau G0), kéo khung, biên dịch thử | Mỗi người | P0 | 0,25 | |
 | [ ] | B0.6 | UML Service/CLI Before/After → `figures/phi/` (làm tối CN để dồn tải khỏi Thứ Hai) | Phi | P0 | 2 | R4.1 |
@@ -115,17 +115,17 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | [ ] | B2.8 | Viết kịch bản demo 5 phút: stratified → temporal → Popularity vs MF, kèm đoạn "đây là chỗ v1 vỡ" | Phi | P0 | 1 | 21:00 | R4.5 |
 | [ ] | B2.9 | Spot-check lần cuối: chọn ngẫu nhiên 10 con số trong bản đã ghép, đối chiếu CSV | Phi | P0 | 0,5 | G4 | R4.4 |
 
-### Phase B3: Thứ Tư 09/12 (đóng gói và nộp), G5 lúc T−6h, G6 lúc T−3h, G7 lúc T−1h
+### Phase B3: Thứ Tư 09/12 (đóng gói và nộp), G5 lúc 16:00, G6 lúc 19:00, G7 lúc 21:00
 
 | Xong | ID | Việc | Owner | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|---|
-| [ ] | B3.1 | Sửa nốt lỗi còn lại và merge; **G5 report freeze** | Chủ chương, Phi | P0 | 1 | T−6h | |
-| [ ] | B3.2 | Chạy thử demo 5 phút trên **máy thứ hai** (các lệnh `main.py`/`compare.py` bản nhỏ), ghi thời gian từng bước | Phát | P0 | 1 | T−4h | R4.5 |
-| [ ] | B3.3 | Luyện vấn đáp chéo: mỗi người trả lời 3 câu về chương mình và 1 câu về chương người khác (số liệu, UML, BRK) | Cả nhóm | P0 | 1 | T−4h | R4.6, RG6 |
-| [ ] | B3.4 | **G6:** biên dịch bản cuối `report/BaoCao_DoAn2_FMM.pdf`, chạy checklist mục 7 | Phi | P0 | 1,5 | T−3h | |
-| [ ] | B3.5 | Đọc **từng trang PDF** (không chỉ đọc log) để bắt lỗi hiển thị: hình mờ, bảng tràn, chữ vỡ, trang trống | Phát | P0 | 1 | T−2h | |
-| [ ] | B3.6 | **G7:** nộp, tải lại/ chụp màn hình xác nhận đã nộp | Phi | P0 | 0,5 | T−1h | R4.7 |
-| [ ] | B3.7 | Sau nộp: PR merge `report` vào `main`; tag `v2.0-do-an-2` trên commit nộp | Phi | P2 | 0,5 | sau T | |
+| [ ] | B3.1 | Sửa nốt lỗi còn lại và merge; **G5 report freeze** | Chủ chương, Phi | P0 | 1 | 16:00 | |
+| [ ] | B3.2 | Chạy thử demo 5 phút trên **máy thứ hai** (các lệnh `main.py`/`compare.py` bản nhỏ), ghi thời gian từng bước | Phát | P0 | 1 | 18:00 | R4.5 |
+| [ ] | B3.3 | Luyện vấn đáp chéo: mỗi người trả lời 3 câu về chương mình và 1 câu về chương người khác (số liệu, UML, BRK) | Cả nhóm | P0 | 1 | 18:00 | R4.6, RG6 |
+| [ ] | B3.4 | **G6:** biên dịch bản cuối `report/BaoCao_DoAn2_FMM.pdf`, chạy checklist mục 7 | Phi | P0 | 1,5 | 19:00 | |
+| [ ] | B3.5 | Đọc **từng trang PDF** (không chỉ đọc log) để bắt lỗi hiển thị: hình mờ, bảng tràn, chữ vỡ, trang trống | Phát | P0 | 1 | 20:00 | |
+| [ ] | B3.6 | **G7:** nộp, tải lại/ chụp màn hình xác nhận đã nộp | Phi | P0 | 0,5 | 21:00 | R4.7 |
+| [ ] | B3.7 | Sau nộp: PR merge `report` vào `main`; tag `v2.0-do-an-2` trên commit nộp | Phi | P2 | 0,5 | sau 22:00 | |
 
 ---
 

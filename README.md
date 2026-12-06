@@ -174,14 +174,16 @@ Quy ước chung:
 
 ## 8. Kết quả thực nghiệm
 
-> Bảng sẽ được điền từ `results/final_*.csv` sau khi chốt thí nghiệm (xem `docs/TODO.md`, Phase 3).
+> Các chỉ số dưới đây là trung bình trên 3 seed (1, 42, 3005), lấy từ `results/final_*.csv`.
 
 | Split | Model | Recall@10 | NDCG@10 | Số user được chấm |
 |---|---|---|---|---|
-| stratified | MF (k=20) | _TBD_ | _TBD_ | _TBD_ |
-| stratified | Popularity | _TBD_ | _TBD_ | _TBD_ |
-| temporal | MF (k=20) | _TBD_ | _TBD_ | _TBD_ |
-| temporal | Popularity | _TBD_ | _TBD_ | _TBD_ |
+| stratified | MF (k=20) | 0,0226 | 0,0362 | 595–602 |
+| stratified | Popularity | 0,0990 | 0,1550 | 595–602 |
+| stratified | ItemKNN | 0,1801 | 0,2492 | 595–602 |
+| temporal | MF (k=20) | 0,0131 | 0,0210 | 590 |
+| temporal | Popularity | 0,0514 | 0,0743 | 590 |
+| temporal | ItemKNN | 0,0740 | 0,0897 | 590 |
 
 Kết quả của v1 (stratified, 3 seed, trung bình ± SD): MF Recall@10 ≈ 0,0226 và NDCG@10 ≈ 0,036; chi tiết trong báo cáo đồ án 1.
 

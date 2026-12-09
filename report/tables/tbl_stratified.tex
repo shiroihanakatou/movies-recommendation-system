@@ -1,0 +1,25 @@
+% Tự động sinh bởi report/tables/gen_tables.py từ results/final_*.csv
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\caption[Kết quả thực nghiệm trên giao thức StratifiedSplit]{Kết quả thực nghiệm trên giao thức \code{StratifiedSplit} (trung bình $\pm$ SD mẫu qua 3 seed 1, 42, 3005).}
+\label{tab:phat_stratified}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{Split} & \textbf{Model} & \textbf{Factors} & \textbf{Recall@10 $\pm$ SD} & \textbf{NDCG@10 $\pm$ SD} & \textbf{\code{train\_s}} & \textbf{\code{rank\_s}} & \textbf{\code{eval\_users}} & \textbf{\code{unknown}} \\
+\midrule
+stratified & Self MF & 10 & \num{0.02276} $\pm$ \num{0.00471} & \num{0.03621} $\pm$ \num{0.00953} & \num{11.564} & \num{2.196} & \num{595}--\num{602} & \num{780}--\num{837} \\
+stratified & Self MF & 20 & \num{0.02257} $\pm$ \num{0.00441} & \num{0.03620} $\pm$ \num{0.00928} & \num{11.512} & \num{2.200} & \num{595}--\num{602} & \num{780}--\num{837} \\
+stratified & Self MF & 50 & \num{0.02285} $\pm$ \num{0.00459} & \num{0.03687} $\pm$ \num{0.00976} & \num{11.675} & \num{2.301} & \num{595}--\num{602} & \num{780}--\num{837} \\
+stratified & Popularity & -- & \num{0.09904} $\pm$ \num{0.00370} & \num{0.15503} $\pm$ \num{0.00697} & \num{0.000} & \num{1.972} & \num{595}--\num{602} & \num{780}--\num{837} \\
+stratified & ItemKNN & -- & \num{0.18008} $\pm$ \num{0.00423} & \num{0.24920} $\pm$ \num{0.00803} & \num{1.134} & \num{3.958} & \num{595}--\num{602} & \num{780}--\num{837} \\
+stratified & Cornac MF & 10 & \num{0.01795} $\pm$ \num{0.00360} & \num{0.02812} $\pm$ \num{0.00854} & \num{0.181} & \num{2.115} & \num{595}--\num{602} & \num{780}--\num{837} \\
+stratified & Cornac MF & 20 & \num{0.01892} $\pm$ \num{0.00275} & \num{0.03075} $\pm$ \num{0.00613} & \num{0.207} & \num{2.134} & \num{595}--\num{602} & \num{780}--\num{837} \\
+stratified & Cornac MF & 50 & \num{0.02002} $\pm$ \num{0.00328} & \num{0.03615} $\pm$ \num{0.00746} & \num{0.318} & \num{2.160} & \num{595}--\num{602} & \num{780}--\num{837} \\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\par\raggedright\footnotesize\textit{Ghi chú:} Cột \code{train\_s}, \code{rank\_s} là trung bình (giây) qua 3 seed; \code{eval\_users} viết tắt cho \code{evaluated\_users} (597, 595, 602 ứng với seed 1, 42, 3005); \code{unknown} viết tắt cho \code{n\_unknown\_dropped} (780, 802, 837 tương ứng).
+\end{table}

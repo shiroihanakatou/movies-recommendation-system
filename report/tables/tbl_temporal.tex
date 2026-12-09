@@ -1,0 +1,25 @@
+% Tự động sinh bởi report/tables/gen_tables.py từ results/final_*.csv
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.05}
+\caption[Kết quả thực nghiệm trên giao thức TemporalSplit]{Kết quả thực nghiệm trên giao thức \code{TemporalSplit} (trung bình $\pm$ SD mẫu qua 3 seed 1, 42, 3005).}
+\label{tab:phat_temporal}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{Split} & \textbf{Model} & \textbf{Factors} & \textbf{Recall@10 $\pm$ SD} & \textbf{NDCG@10 $\pm$ SD} & \textbf{\code{train\_s}} & \textbf{\code{rank\_s}} & \textbf{\code{eval\_users}} & \textbf{\code{unknown}} \\
+\midrule
+temporal & Self MF & 10 & \num{0.01296} $\pm$ \num{0.00109} & \num{0.02059} $\pm$ \num{0.00046} & \num{11.632} & \num{2.033} & \num{590} & \num{1682} \\
+temporal & Self MF & 20 & \num{0.01313} $\pm$ \num{0.00098} & \num{0.02100} $\pm$ \num{0.00052} & \num{11.780} & \num{2.080} & \num{590} & \num{1682} \\
+temporal & Self MF & 50 & \num{0.01306} $\pm$ \num{0.00095} & \num{0.02131} $\pm$ \num{0.00053} & \num{11.843} & \num{2.054} & \num{590} & \num{1682} \\
+temporal & Popularity & -- & \num{0.05144} $\pm$ \num{0.00000} & \num{0.07431} $\pm$ \num{0.00000} & \num{0.000} & \num{1.868} & \num{590} & \num{1682} \\
+temporal & ItemKNN & -- & \num{0.07396} $\pm$ \num{0.00000} & \num{0.08967} $\pm$ \num{0.00000} & \num{1.033} & \num{3.591} & \num{590} & \num{1682} \\
+temporal & Cornac MF & 10 & \num{0.00963} $\pm$ \num{0.00019} & \num{0.01463} $\pm$ \num{0.00060} & \num{0.172} & \num{1.932} & \num{590} & \num{1682} \\
+temporal & Cornac MF & 20 & \num{0.01027} $\pm$ \num{0.00026} & \num{0.01645} $\pm$ \num{0.00068} & \num{0.207} & \num{1.963} & \num{590} & \num{1682} \\
+temporal & Cornac MF & 50 & \num{0.01193} $\pm$ \num{0.00065} & \num{0.02016} $\pm$ \num{0.00181} & \num{0.319} & \num{2.012} & \num{590} & \num{1682} \\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\par\raggedright\footnotesize\textit{Ghi chú:} Cột \code{train\_s}, \code{rank\_s} là trung bình (giây) qua 3 seed; \code{eval\_users} = \code{evaluated\_users} = \num{590} và \code{unknown} = \code{n\_unknown\_dropped} = \num{1682} ở cả 3 seed do \code{TemporalSplit} tất định.
+\end{table}

@@ -65,12 +65,12 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 
 | Xong | ID | Việc | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|
-| [ ] | B1.1 | UML Data Before/After → `figures/phat/` | P0 | 2 | G1 | R4.1 |
-| [ ] | B1.2 | `tables/tbl_stratified.tex`, `tbl_temporal.tex` sinh từ `results/final_*.csv`: cột `split, model, factors, Recall@10 ± SD, NDCG@10 ± SD, train_s, rank_s, evaluated_users, n_unknown_dropped` (không dùng cả 13 cột để khỏi tràn lề); làm tròn 5/3 chữ số; nhãn `tab:phat_stratified`, `tab:phat_temporal`. *(Tùy chọn: lưu script sinh bảng ở `tables/gen_tables.py`.)* **Thái và Hưng chờ bảng này** | P0 | 1,5 | G1 | R4.2, RG3 |
-| [ ] | B1.3 | `01_data.tex`, phần A: UIRT, `Reader.read`, `movielens.load_feedback`, `Dataset.from_uirt`, `has_timestamps`, bất biến (`report_SPEC` mục 4) | P0 | 2 | G2 | R4.2 |
-| [ ] | B1.4 | `01_data.tex`, phần B: `\brk{BRK-1}`, `\brk{BRK-10}` kèm traceback từ `phat.md` | P0 | 1,5 | G2 | R4.2 |
-| [ ] | B1.5 | `06_exp_setup.tex`: CPU/RAM/phiên bản Python-NumPy-SciPy-Cornac (từ log X3.1, đối chiếu README mục 5), lưới đã chạy (đầy đủ ~48 lượt hay rút gọn 18 lượt), cột CSV | P0 | 1,5 | G2 | R4.2, X3.1 |
-| [ ] | B1.6 | `04b_service_testing.tex`: `tests/test_compare.py`, quy trình vận hành lưới thí nghiệm | P0 | 2 | G2 | R4.2, D2.3 |
+| [x] | B1.1 | UML Data Before/After → `figures/phat/` | P0 | 2 | G1 | R4.1 |
+| [x] | B1.2 | `tables/tbl_stratified.tex`, `tbl_temporal.tex` sinh từ `results/final_*.csv`: cột `split, model, factors, Recall@10 ± SD, NDCG@10 ± SD, train_s, rank_s, evaluated_users, n_unknown_dropped` (không dùng cả 13 cột để khỏi tràn lề); làm tròn 5/3 chữ số; nhãn `tab:phat_stratified`, `tab:phat_temporal`. *(Tùy chọn: lưu script sinh bảng ở `tables/gen_tables.py`.)* **Thái và Hưng chờ bảng này** | P0 | 1,5 | G1 | R4.2, RG3 |
+| [x] | B1.3 | `01_data.tex`, phần A: UIRT, `Reader.read`, `movielens.load_feedback`, `Dataset.from_uirt`, `has_timestamps`, bất biến (`report_SPEC` mục 4) | P0 | 2 | G2 | R4.2 |
+| [x] | B1.4 | `01_data.tex`, phần B: `\brk{BRK-1}`, `\brk{BRK-10}` kèm traceback từ `phat.md` | P0 | 1,5 | G2 | R4.2 |
+| [x] | B1.5 | `06_exp_setup.tex`: CPU/RAM/phiên bản Python-NumPy-SciPy-Cornac (từ log X3.1, đối chiếu README mục 5), lưới đã chạy (đầy đủ ~48 lượt hay rút gọn 18 lượt), cột CSV | P0 | 1,5 | G2 | R4.2, X3.1 |
+| [x] | B1.6 | `04b_service_testing.tex`: `tests/test_compare.py`, quy trình vận hành lưới thí nghiệm | P0 | 2 | G2 | R4.2, D2.3 |
 
 **Thái (Evaluation + so sánh 2 split)**
 
@@ -120,7 +120,7 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | Xong | ID | Việc | Owner | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|---|
 | [ ] | B3.1 | Sửa nốt lỗi còn lại và merge; **G5 report freeze** | Chủ chương, Phi | P0 | 1 | 16:00 | |
-| [ ] | B3.2 | Chạy thử demo 5 phút trên **máy thứ hai** (các lệnh `main.py`/`compare.py` bản nhỏ), ghi thời gian từng bước | Phát | P0 | 1 | 18:00 | R4.5 |
+| [x] | B3.2 | Chạy thử demo 5 phút trên **máy thứ hai** (các lệnh `main.py`/`compare.py` bản nhỏ), ghi thời gian từng bước | Phát | P0 | 1 | 18:00 | R4.5 |
 | [ ] | B3.3 | Luyện vấn đáp chéo: mỗi người trả lời 3 câu về chương mình và 1 câu về chương người khác (số liệu, UML, BRK) | Cả nhóm | P0 | 1 | 18:00 | R4.6, RG6 |
 | [ ] | B3.4 | **G6:** biên dịch bản cuối `report/BaoCao_DoAn2_FMM.pdf`, chạy checklist mục 7 | Phi | P0 | 1,5 | 19:00 | |
 | [ ] | B3.5 | Đọc **từng trang PDF** (không chỉ đọc log) để bắt lỗi hiển thị: hình mờ, bảng tràn, chữ vỡ, trang trống | Phát | P0 | 1 | 20:00 | |

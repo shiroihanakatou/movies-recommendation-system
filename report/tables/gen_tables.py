@@ -64,28 +64,30 @@ def _format_int_span(values: list[int]) -> str:
 
 def _render_table(
     rows: list[dict],
+    short_caption: str,
     caption: str,
     label: str,
     footnote: str,
 ) -> str:
-    """Kết xuất mã LaTeX cho một bảng tổng hợp theo giao thức chia."""
+    """Kết xuất mã LaTeX chuẩn booktabs (reportDoCS2025) cho một bảng tổng hợp."""
     lines = [
         r"% Tự động sinh bởi report/tables/gen_tables.py từ results/final_*.csv",
-        r"\begin{table}[htbp]",
+        r"\begin{table}[H]",
         r"\centering",
-        r"\scriptsize",
-        rf"\caption{{{caption}}}",
+        r"\footnotesize",
+        r"\renewcommand{\arraystretch}{1.05}",
+        rf"\caption[{short_caption}]{{{caption}}}",
         rf"\label{{{label}}}",
-        r"\setlength{\tabcolsep}{3.5pt}",
+        r"\setlength{\tabcolsep}{4pt}",
         r"\begin{tabular}{llccccccc}",
-        r"\hline",
+        r"\toprule",
         (
             r"\textbf{Split} & \textbf{Model} & \textbf{Factors} & "
             r"\textbf{Recall@10 $\pm$ SD} & \textbf{NDCG@10 $\pm$ SD} & "
             r"\textbf{\code{train\_s}} & \textbf{\code{rank\_s}} & "
             r"\textbf{\code{eval\_users}} & \textbf{\code{unknown}} \\"
         ),
-        r"\hline",
+        r"\midrule",
     ]
 
     for row in rows:
@@ -104,9 +106,9 @@ def _render_table(
 
     lines.extend(
         [
-            r"\hline",
+            r"\bottomrule",
             r"\end{tabular}",
-            r"\vspace{2pt}",
+            r"\vspace{3pt}",
             rf"\par\raggedright\footnotesize\textit{{Ghi chú:}} {footnote}",
             r"\end{table}",
             "",
@@ -120,6 +122,7 @@ def main() -> None:
     strat_rows = _load_grouped_rows(RESULTS_DIR / "final_stratified.csv")
     strat_tex = _render_table(
         strat_rows,
+        short_caption="Kết quả thực nghiệm trên giao thức StratifiedSplit",
         caption=(
             r"Kết quả thực nghiệm trên giao thức \code{StratifiedSplit} "
             r"(trung bình $\pm$ SD mẫu qua 3 seed 1, 42, 3005)."
@@ -138,6 +141,7 @@ def main() -> None:
     temp_rows = _load_grouped_rows(RESULTS_DIR / "final_temporal.csv")
     temp_tex = _render_table(
         temp_rows,
+        short_caption="Kết quả thực nghiệm trên giao thức TemporalSplit",
         caption=(
             r"Kết quả thực nghiệm trên giao thức \code{TemporalSplit} "
             r"(trung bình $\pm$ SD mẫu qua 3 seed 1, 42, 3005)."

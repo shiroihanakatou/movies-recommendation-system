@@ -16,15 +16,16 @@ Tập ứng viên xếp hạng đối với mỗi người dùng là toàn bộ 
 Toàn bộ lưới thí nghiệm của phiên bản v2 được thực thi tuần tự trên một máy tính duy nhất nhằm bảo đảm điều kiện tài nguyên đồng nhất cho các phép đo thời gian huấn luyện (\code{train\_s}) và thời gian xếp hạng (\code{rank\_s}).
 Các thông số môi trường ghi nhận thực tế tại thời điểm chốt số liệu (ngày 05/12/2026) được tổng hợp trong Bảng~\ref{tab:phat_exp_env}.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \small
-\caption{Thông số phần cứng và môi trường phần mềm thực thi lưới benchmark v2.}
+\renewcommand{\arraystretch}{1.05}
+\caption[Thông số phần cứng và môi trường phần mềm thực thi benchmark v2]{Thông số phần cứng và môi trường phần mềm thực thi lưới benchmark v2.}
 \label{tab:phat_exp_env}
 \begin{tabular}{ll}
-\hline
+\toprule
 \textbf{Thành phần} & \textbf{Giá trị ghi nhận} \\
-\hline
+\midrule
 CPU & \code{11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz} \\
 Số nhân / luồng logic & 6 nhân vật lý / 12 luồng logic \\
 RAM vật lý & \num{15.73} GiB (\num{16888299520} bytes) \\
@@ -34,11 +35,11 @@ Python & 3.14.6 (64-bit, Anaconda/Miniconda) \\
 NumPy / Pandas & 2.5.4 / 3.1.0 \\
 SciPy / Cornac & 1.18.1 / 3.0.1 \\
 Giới hạn luồng tính toán & \code{OMP}, \code{OPENBLAS}, \code{MKL}, \code{NUMEXPR\_NUM\_THREADS = 1} \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
-Trong kịch bản \code{compare.py}, bốn biến môi trường giới hạn luồng được thiết lập bằng \code{os.\allowbreak environ.\allowbreak setdefault(\allowbreak ...,\allowbreak\ "1")} ở đầu tệp, trước khi nạp \code{numpy} và các module nội bộ của \code{implement}.
+Trong kịch bản \code{compare.py}, bốn biến môi trường giới hạn luồng được thiết lập bằng \code{os.\allowbreak environ.\allowbreak setdefault(..., "1")} ở đầu tệp, trước khi nạp \code{numpy} và các module nội bộ của \code{implement}.
 Khi đối chiếu với mục 5 của \code{README.md} (ghi nhận môi trường đo tham chiếu ở Đồ án 1 gồm Python 3.11.9, NumPy 2.4.6, SciPy 1.17.1, Cornac 3.1.0 trên CPU Intel Core i7-11800H), lưới thí nghiệm v2 thực tế chạy trên phiên bản mới hơn (Python 3.14.6, NumPy 2.5.4, SciPy 1.18.1, Cornac 3.0.1) và máy tính cấu hình khác.
 Do đó, các phân tích thời gian trong chương này chỉ đối chiếu giữa các mô hình trong cùng lưới chạy v2 trên máy thực nghiệm thống nhất nêu ở Bảng~\ref{tab:phat_exp_env}.
 
@@ -47,7 +48,7 @@ Do đó, các phân tích thời gian trong chương này chỉ đối chiếu g
 Nhóm thực hiện lưới thí nghiệm đầy đủ gồm \textbf{48 lượt chạy} (24 lượt cho mỗi phương pháp chia dữ liệu) qua 3 hạt giống ngẫu nhiên \code{seed} $\in \{1, 42, 3005\}$:
 \begin{itemize}
     \item \textbf{Self MF} (\code{MF}): khảo sát 3 mức số chiều ẩn $k \in \{10, 20, 50\}$ với tốc độ học ban đầu \num{0.01}, hệ số điều chuẩn \num{0.02} và \num{20} epoch (9 lượt cho mỗi split).
-    \item \textbf{Cornac MF} (\code{cornac\_mf}): chạy cùng lưới $k \in \{10, 20, 50\}$ và 3 seed làm mốc đối chiếu bên ngoài ngoài giao thức chính (9 lượt cho mỗi split).
+    \item \textbf{Cornac MF} (\code{cornac\_mf}): chạy cùng lưới $k \in \{10, 20, 50\}$ và 3 seed làm mốc đối chiếu bên ngoài giao thức chính (9 lượt cho mỗi split).
     \item \textbf{Popularity} (\code{PopularityRecommender}, \code{mode="count"}): mô hình cơ sở không tham số \code{factors}, chạy 1 lần mỗi seed (3 lượt cho mỗi split).
     \item \textbf{ItemKNN} (\code{k=50}, \code{binarize=True}): mô hình lọc cộng tác theo mục, chạy 1 lần mỗi seed (3 lượt cho mỗi split).
 \end{itemize}

@@ -1,3 +1,116 @@
-\section{Data Layer v2}
 \label{sec:phat_data_layer}
-\tbd{Bổ sung nội dung chương Data Layer.}
+\begingroup
+\setlength{\emergencystretch}{3em}
+
+\section{Mục tiêu mở rộng và kiến trúc tổng thể}
+\label{sec:phat_data_overview}
+Ở phiên bản v1, tầng Data được thiết kế xoay quanh bộ ba định danh và điểm số \code{UIR} (\code{user\_id}, \code{item\_id}, \code{rating}).
+Để phục vụ đánh giá theo trình tự thời gian ở v2, tầng Data phải tiếp nhận thêm trường dấu thời gian (\code{timestamp}) theo định dạng \code{UIRT}, bảo toàn trường này xuyên suốt quá trình lọc dữ liệu và nạp vào cấu trúc \code{Dataset} mà không làm phá vỡ hợp đồng 3 mảng \code{uir\_tuple} mà tầng Model và Evaluator đang sử dụng.
+
+Hình~\ref{fig:phat_uml_data_before} và Hình~\ref{fig:phat_uml_data_after} đối chiếu sơ đồ lớp của tầng Data trước và sau khi nâng cấp, làm nổi bật các điểm gãy kiến trúc (\brk{BRK-1}, \brk{BRK-10}) cùng phần mở rộng tương thích ngược ở v2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/phat/uml_data_before.pdf}
+\caption[Sơ đồ lớp Data Layer trước nâng cấp (v1)]{Sơ đồ lớp Data Layer trước nâng cấp (v1), bộc lộ điểm khóa cứng định dạng \code{UIR} trong \code{Reader} (\brk{BRK-1}) và bỏ qua \code{timestamps} trong \code{Dataset} (\brk{BRK-10}).}
+\label{fig:phat_uml_data_before}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/phat/uml_data_after.pdf}
+\caption[Sơ đồ lớp Data Layer sau nâng cấp (v2)]{Sơ đồ lớp Data Layer sau nâng cấp (v2) hỗ trợ định dạng \code{UIRT}, lưu trữ \code{timestamps} kiểu \code{int64} và bổ sung \code{Dataset.from\_uirt()}.}
+\label{fig:phat_uml_data_after}
+\end{figure}
+
+\section{Hỗ trợ định dạng UIRT và bảo toàn thuộc tính dữ liệu}
+\label{sec:phat_uirt_support}
+
+\subsection{Đọc và lọc dữ liệu trong \code{Reader} và \code{movielens}}
+\label{sec:phat_reader_movielens}
+Trong \code{implement/\allowbreak data/\allowbreak reader.py}, phương thức \code{Reader.\allowbreak read(fpath, fmt="UIR", sep=",", skip\_\allowbreak line=0)} sử dụng \code{validate\_\allowbreak format(fmt, ["UIR", "UIRT"])} để chấp nhận cả hai định dạng.
+Khi \code{fmt == "UIRT"}, bộ đọc yêu cầu mỗi dòng hợp lệ có ít nhất 4 cột và ép kiểu trường thứ tư thành số nguyên theo công thức \code{ts = int(float(tokens[3]))}, trả về bản ghi 4 phần tử \code{(uid, iid, rating, ts)}.
+Nếu thiếu cột thứ tư hoặc giá trị timestamp không phải số hợp lệ, hệ thống ném ngoại lệ \code{DataFormatError} kèm số dòng (\code{line\_num}) và nội dung gốc (\code{line\_content}).
+Nếu tệp sau khi bỏ qua dòng tiêu đề và dòng chú thích không còn bản ghi nào, phương thức ném \code{EmptyDataError}.
+
+Tại tầng nạp bộ dữ liệu trong \code{implement/\allowbreak datasets/\allowbreak movielens.py}, hàm \code{load\_\allowbreak feedback(fpath="data/\allowbreak ratings.csv", reader=None, fmt="UIR")} được mở rộng thêm tham số \code{fmt} có giá trị mặc định là \code{"UIR"} nhằm giữ nguyên hành vi v1 khi gọi không tham số, đồng thời truyền tiếp \code{fmt} xuống \code{reader.read()}.
+
+\subsection{Lưu trữ \code{timestamps} và bất biến của \code{Dataset}}
+\label{sec:phat_dataset_timestamps}
+Trong \code{implement/\allowbreak data/\allowbreak dataset.py}, lớp \code{Dataset} được nâng cấp theo ba yêu cầu ràng buộc dữ liệu:
+\begin{itemize}
+    \item \textbf{Chuẩn hóa và kiểm tra trong hàm khởi tạo:} giữ nguyên chữ ký \code{\_\_init\_\_(..., timestamps=None, seed=None)}, chuyển đổi \code{timestamps} sang mảng NumPy kiểu \code{np.int64} khi khác \code{None} và kiểm tra điều kiện \code{len(self.\allowbreak timestamps) == self.\allowbreak num\_ratings}; nếu sai lệch độ dài thì ném \code{ValueError}.
+    \item \textbf{Thuộc tính và phương thức tạo lập mới:} bổ sung thuộc tính \code{@property has\_\allowbreak timestamps} trả về \code{bool} và phương thức lớp \code{@classmethod from\_\allowbreak uirt(cls, data, seed=None)} đọc danh sách tuple 4 phần tử, từ chối bản ghi khác 4 trường bằng \code{ValueError}.
+    \item \textbf{Bảo toàn bất biến \code{uir\_tuple}:} mặc dù đối tượng \code{Dataset} lưu thêm mảng \code{timestamps}, trường \code{uir\_tuple} vẫn giữ đúng 3 mảng \code{(int32[], int32[], float32[])} thẳng hàng theo vị trí với \code{timestamps}.
+    Nhờ tách biệt phần mở rộng này, các thuật toán huấn luyện và chấm điểm chỉ cần bộ ba \code{uir\_tuple} ở v1 không phải sửa đổi chữ ký đọc dữ liệu.
+\end{itemize}
+
+\subsection{Kiểm thử tự động cho tầng Data}
+\label{sec:phat_data_tests}
+Bộ kiểm thử cho tầng Data được bổ sung đầy đủ trong \code{tests/\allowbreak test\_reader.py}, \code{tests/\allowbreak test\_dataset.py} và \code{tests/\allowbreak test\_movielens.py} dựa trên fixture nhỏ \code{tests/\allowbreak data\_uirt.txt} cùng các tệp tạm sinh qua \code{tempfile}.
+Các ca kiểm thử khóa chặt hành vi đọc đúng 4 trường kiểu \code{int}, lọc theo \code{bin\_\allowbreak threshold} và \code{min\_\allowbreak item\_\allowbreak freq=2} vẫn giữ nguyên timestamp, bắt đúng \code{DataFormatError} và \code{EmptyDataError} cho cả \code{UIR} lẫn \code{UIRT}, kiểm tra \code{timestamps.dtype == np.int64}, và xác nhận \code{movielens.\allowbreak load\_feedback(..., fmt="UIRT")} nạp đủ \num{100836} dòng trên dữ liệu MovieLens thật ở chế độ kiểm thử chậm (\code{RUN\_SLOW=1}).
+
+\section{Nhật ký vỡ kiến trúc ở Data Layer}
+\label{sec:phat_data_breakages}
+
+\subsection{\brk{BRK-1} -- \code{Reader.\_filter} crash khi lọc dữ liệu \code{UIRT} 4 phần tử}
+\label{sec:phat_brk1}
+\subsubsection{Ngữ cảnh và test làm lộ lỗi}
+Ở v1, dù \code{validate\_format} đã liệt kê \code{"UIRT"} trong danh sách kiểm tra của \code{Reader.read()}, hàm đọc chưa xử lý cột thứ tư và hàm hậu xử lý \code{Reader.\_filter()} giả định mọi bản ghi đầu vào chỉ có đúng 3 trường.
+Khi bổ sung ca kiểm thử đỏ \code{test\_\allowbreak uirt\_\allowbreak bin\_\allowbreak threshold\_\allowbreak preserves\_\allowbreak timestamp} trong \code{tests/\allowbreak test\_reader.py} (chạy trên mã nguồn trước PR \#25), chương trình dừng đột ngột với ngoại lệ:
+
+\begin{traceback}[breakanywhere=true,fontsize=\scriptsize]
+ERROR: test_uirt_bin_threshold_preserves_timestamp (tests.test_reader.TestReader.test_uirt_bin_threshold_preserves_timestamp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\RCMST_1\movies-recommendation-system\tests\test_reader.py", line 61, in test_uirt_bin_threshold_preserves_timestamp
+    filtered = reader._filter([("u1", "i1", 4.0, 300)])
+  File "E:\RCMST_1\movies-recommendation-system\implement\data\reader.py", line 85, in _filter
+    for u, i, r in tuples:
+        ^^^^^^^
+ValueError: too many values to unpack (expected 3, got 4)
+\end{traceback}
+
+\subsubsection{Nguyên nhân gốc và nguyên tắc SOLID}
+Lỗi xuất phát từ thao tác unpack cứng đúng 3 biến \code{for u, i, r in tuples:} trong nhánh nhị phân hóa theo \code{bin\_threshold}.
+Thiết kế này vi phạm \textbf{Open/Closed Principle (OCP)}: khi mở rộng sang lược đồ bản ghi có thêm trường mở rộng như \code{timestamp}, logic nhị phân hóa chỉ quan tâm tới cột rating (\code{t[2]}) lại bị sụp đổ vì phụ thuộc cứng vào độ dài cố định của tuple.
+
+\subsubsection{Cách sửa và bài học thiết kế}
+Trong \code{Reader.\_filter()}, vòng lặp được sửa lại thành \code{for t in tuples:} để chỉ truy cập các vị trí cần thiết (\code{t[0]}, \code{t[1]}, \code{t[2]}) và bảo toàn phần đuôi bằng phép nối \code{(t[0], t[1], bin\_r) + tuple(t[3:])} (hợp nhất trong commit \code{fcf19a3}, PR \#25).
+Đồng thời \code{Reader.read()} được bổ sung nhánh phân tích cột thứ tư cho \code{fmt == "UIRT"}.
+Bài học rút ra là mọi bộ lọc trung gian chỉ nên đọc đúng các trường cần xử lý theo chỉ mục hoặc cấu trúc khóa và truyền tiếp phần trường phụ mà không giả định tổng số trường cố định.
+
+\subsection{\brk{BRK-10} -- \code{Dataset.\_\_init\_\_} nhận tham số \code{timestamps} nhưng bỏ qua âm thầm}
+\label{sec:phat_brk10}
+\subsubsection{Ngữ cảnh và test làm lộ lỗi}
+Hàm khởi tạo \code{Dataset.\_\_init\_\_} ở v1 đã khai báo sẵn tham số \code{timestamps: tuple = None} ngay trước \code{seed}, nhưng bên trong thân hàm không hề gán vào thuộc tính đối tượng, không kiểm tra độ dài và không cung cấp thuộc tính \code{has\_timestamps}.
+Đây là dạng lỗi ``im lặng'' (API hứa nhận dữ liệu nhưng bỏ qua mà không báo lỗi), chỉ lộ ra khi viết hai ca kiểm thử đỏ \code{test\_\allowbreak init\_\allowbreak stores\_\allowbreak timestamps\_\allowbreak and\_\allowbreak has\_\allowbreak timestamps} và \code{test\_\allowbreak init\_\allowbreak timestamps\_\allowbreak length\_\allowbreak mismatch\_\allowbreak raises\_\allowbreak value\_\allowbreak error} trong \code{tests/\allowbreak test\_dataset.py}:
+
+\begin{traceback}[breakanywhere=true,fontsize=\scriptsize]
+ERROR: test_init_stores_timestamps_and_has_timestamps (tests.test_dataset.TestDataset.test_init_stores_timestamps_and_has_timestamps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\RCMST_1\movies-recommendation-system\tests\test_dataset.py", line 94, in test_init_stores_timestamps_and_has_timestamps
+    self.assertTrue(ds.has_timestamps)
+                    ^^^^^^^^^^^^^^^^^
+AttributeError: 'Dataset' object has no attribute 'has_timestamps'
+
+======================================================================
+FAIL: test_init_timestamps_length_mismatch_raises_value_error (tests.test_dataset.TestDataset.test_init_timestamps_length_mismatch_raises_value_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "E:\RCMST_1\movies-recommendation-system\tests\test_dataset.py", line 99, in test_init_timestamps_length_mismatch_raises_value_error
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+\end{traceback}
+
+\subsubsection{Nguyên nhân gốc và nguyên tắc SOLID}
+Mã nguồn v1 để lại một tham số chờ chưa hoàn thiện trong chữ ký công khai của \code{Dataset.\_\_init\_\_}.
+Cách làm này vi phạm nguyên tắc \textbf{Encapsulation} và tính toàn vẹn trạng thái đối tượng: đối tượng không tự bảo vệ bất biến dữ liệu khi khởi tạo và để lộ sự không nhất quán giữa giao diện hàm khởi tạo với trạng thái bên trong.
+
+\subsubsection{Cách sửa và bài học thiết kế}
+Trong commit \code{fcf19a3} (PR \#25), \code{Dataset.\_\_init\_\_} được cập nhật để chuyển \code{timestamps} sang mảng \code{np.int64} qua \code{np.asarray(timestamps, dtype=np.int64)} khi khác \code{None}, lưu vào \code{self.\allowbreak timestamps} và ném \code{ValueError} ngay lập tức nếu độ dài khác \code{self.\allowbreak num\_ratings}.
+Cùng với đó, lớp bổ sung \code{@property has\_\allowbreak timestamps} và \code{@classmethod from\_uirt()} để hoàn chỉnh vòng đời khởi tạo dữ liệu \code{UIRT}.
+Bài học thiết kế là không khai báo tham số công khai chưa được cài đặt kiểm tra bất biến đầy đủ, tránh tạo ra lỗi im lặng rất khó truy vết ở các tầng tiêu thụ phía sau.
+\endgroup

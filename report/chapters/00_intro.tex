@@ -1,3 +1,23 @@
 \section{Bối cảnh và mục tiêu}
 \label{sec:phi_context}
-\tbd{Bổ sung nội dung chương Mở đầu.}
+
+Hệ thống được xây dựng trên bộ dữ liệu MovieLens, gồm các tương tác đánh giá tường minh giữa người dùng và phim \cite{harper2015movielens}.
+Ở Đồ án 1 (v1), nhóm hiện thực mô hình Matrix Factorization (MF) và đánh giá bằng cách chia ngẫu nhiên tương tác theo từng người dùng.
+Thiết kế này cung cấp một quy trình cơ sở để huấn luyện và đo lường khả năng xếp hạng, nhưng chưa phản ánh đầy đủ tình huống thực tế trong đó chỉ dữ liệu quá khứ được dùng để dự đoán tương tác tương lai.
+
+Các giới hạn đã được ghi nhận trong báo cáo v1 cũng đặt ra phạm vi cần thận trọng khi diễn giải kết quả.
+Đánh giá chỉ bao phủ người dùng và phim đã xuất hiện trong tập huấn luyện (warm-start), trong khi một tương tác chưa được quan sát không đồng nghĩa với việc người dùng không thích phim đó.
+Việc chia ngẫu nhiên không xét thứ tự thời gian; số lần chạy và phạm vi mô hình đối chiếu cũng còn hạn chế.
+Do đó, các chỉ số offline không thể tự chúng kết luận về năng lực cold-start, mức độ hài lòng thực tế hay hiệu quả của mọi loại mô hình.
+
+Đồ án 2 (v2) mở rộng bài toán theo hai hướng chính.
+Thứ nhất, hệ thống giữ lại \code{timestamp} trong định dạng \code{UIRT} và bổ sung \code{TemporalSplit}, đưa các tương tác muộn nhất của từng người dùng vào tập kiểm tra để khảo sát đánh giá theo thời gian.
+Phương pháp \code{StratifiedSplit} của v1 vẫn được giữ lại làm mốc so sánh.
+Thứ hai, v2 bổ sung \code{PopularityRecommender}, một mô hình xếp hạng không dự đoán rating, qua đó kiểm tra liệu kiến trúc có thể hỗ trợ mô hình với hợp đồng khác MF hay không.
+Những thay đổi này đồng thời giúp kiểm tra độ dẻo của các tầng dữ liệu, đánh giá, mô hình và dịch vụ khi mở rộng định dạng đầu vào, giao thức đánh giá và loại mô hình.
+
+Mục tiêu của báo cáo là trình bày các thay đổi đó, phân tích những giả định của thiết kế v1 bị phá vỡ khi mở rộng, và đánh giá kết quả trong đúng phạm vi giao thức đã thực hiện.
+Các giới hạn về warm-start, dữ liệu rating quan sát được và số lần chạy vẫn cần được tính đến; đánh giá theo thời gian không loại bỏ các giới hạn này.
+Để bảo toàn hành vi đã có, lệnh \code{python main.py} khi không truyền tham số tiếp tục chạy theo cấu hình mặc định tương thích với v1.
+Golden test kiểm tra các số lượng tương tác train/test và người dùng được đánh giá trên ba seed, đồng thời đối chiếu Recall@10 và NDCG@10 của MF với giá trị chuẩn ở seed 42.
+Các kiểm tra này giúp phát hiện hồi quy trong những hành vi và kết quả chuẩn đã được xác định của v1.

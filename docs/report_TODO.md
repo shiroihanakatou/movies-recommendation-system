@@ -96,9 +96,9 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 
 | Xong | ID | Việc | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|
-| [ ] | B1.17 | `04a_service_core.tex`: `\brk{BRK-4}`, `\brk{BRK-12}`; `main.py`/`argparse`; `Experiment.run()` nối diagnostics; `compare.py` (registry, `_verify_mapping`, thread = 1 trước `import numpy`, lazy import, CSV 13 cột); hạ tầng kiểm thử T0.8 (discovery `__init__.py`). **Không nhắc `mapping_checks.json`** | P0 | 3 | G2 | R4.2 |
-| [ ] | B1.18 | `00_intro.tex`: bối cảnh v1 → v2, giới hạn v1 đã tự nhận, cam kết tương thích ngược (golden) | P0 | 1,5 | G2 | R4.2 |
-| [ ] | B1.19 | **Review + merge PR UML và `tables/`** (kiểm: biên dịch, nhãn, đúng thư mục sở hữu, hình đọc được); ≤ 30 phút/PR | P0 | 1 | 14:00 | |
+| [x] | B1.17 | `04a_service_core.tex`: `\brk{BRK-4}`, `\brk{BRK-12}`; `main.py`/`argparse`; `Experiment.run()` nối diagnostics; `compare.py` (registry, `_verify_mapping`, thread = 1 trước `import numpy`, lazy import, CSV 13 cột); hạ tầng kiểm thử T0.8 (discovery `__init__.py`). **Không nhắc `mapping_checks.json`** | P0 | 3 | G2 | R4.2 |
+| [x] | B1.18 | `00_intro.tex`: bối cảnh v1 → v2, giới hạn v1 đã tự nhận, cam kết tương thích ngược (golden) | P0 | 1,5 | G2 | R4.2 |
+| [x] | B1.19 | **Review + merge PR UML và `tables/`** (kiểm: biên dịch, nhãn, đúng thư mục sở hữu, hình đọc được); ≤ 30 phút/PR | P0 | 1 | 14:00 | |
 | [ ] | B1.20 | **Review PR chương** sau G2 theo checklist `report_SPEC` mục 5 (DoD): biên dịch, nhãn, `\tbd`, số liệu mẫu 3–5 con số, đúng thuật ngữ SPEC; ≤ 30 phút/PR; comment để tác giả sửa sáng Thứ Ba | P0 | 2,5 | 23:30 | |
 
 ### Phase B2: Thứ Ba 08/12 (merge, ghép, soát chéo), G3 lúc 12:00 và G4 lúc 22:00

@@ -1,3 +1,386 @@
-\section{Model Layer v2}
+\section{Kiến trúc}
 \label{sec:hung_model_layer}
-\tbd{Bổ sung nội dung chương Model Layer.}
+
+\subsection{Kiến trúc giai đoạn 1}
+
+Ở Giai đoạn 1 (Hình~\ref{fig:model_uml_v1}), tầng Mô hình được thiết kế xoay quanh bài toán dự đoán điểm đánh giá tường minh. Lớp cơ sở \code{Recommender} định nghĩa khung xử lý chung, lớp \code{MF} hiện thực thuật toán phân rã ma trận kết hợp giao diện \code{ANNMixin}, và ngoại lệ \code{ScoreException} xử lý các tình huống \textit{cold-start}.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+    class/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=white,
+        drop shadow={opacity=0.1, shadow xshift=1.5pt, shadow yshift=-1.5pt},
+        rectangle split,
+        rectangle split parts=3,
+        rectangle split part fill={blue!8, white, white},
+        text width=6.2cm,
+        font=\scriptsize\ttfamily,
+        inner sep=3.5pt
+    },
+    mixin/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=white,
+        drop shadow={opacity=0.1, shadow xshift=1.5pt, shadow yshift=-1.5pt},
+        rectangle split,
+        rectangle split parts=3,
+        rectangle split part fill={orange!10, white, white},
+        text width=5.6cm,
+        font=\scriptsize\ttfamily,
+        inner sep=3.5pt
+    },
+    exception/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=white,
+        drop shadow={opacity=0.1, shadow xshift=1.5pt, shadow yshift=-1.5pt},
+        rectangle split,
+        rectangle split parts=2,
+        rectangle split part fill={red!8, white},
+        text width=5.6cm,
+        font=\scriptsize\ttfamily,
+        inner sep=3.5pt
+    },
+    generalization/.style={-{Triangle[open, length=7pt, width=5pt]}, line width=0.8pt},
+    realization/.style={-{Triangle[open, length=7pt, width=5pt]}, line width=0.8pt, dashed},
+    dependency/.style={-{Stealth[length=5pt]}, line width=0.7pt, dashed}
+]
+
+% 1. Recommender v1
+\node[class] (recommender) {
+    \centering \textbf{\guillemotleft base class\guillemotright} \\ \textbf{Recommender}
+    \nodepart{two}
+    + name : str \\
+    + trainable : bool = True \\
+    + is\_fitted : bool = False \\
+    + num\_users, num\_items : int \\
+    + min\_rating, max\_rating : float \\
+    + global\_mean : float \\
+    \textit{+ total\_users, total\_items : int \guillemotleft prop\guillemotright}
+    \nodepart{three}
+    + \_\_init\_\_(name, trainable, verbose) \\
+    + knows\_user(u), knows\_item(i) : bool \\
+    \# \_check\_is\_fitted() : void \\
+    + fit(train\_set, val\_set=None) : self \\
+    \textit{+ score(u: int, i: int=None)* : float | ndarray} \\
+    + default\_score() : float \\
+    + rate(u: int, i: int, clipping=True) : float \\
+    + rank(u: int, item\_indices=None, k=-1) : tuple \\
+    + recommend(uid, k=-1, remove\_seen=F) : list \\
+    + save(save\_dir=None) : str \\
+    \underline{+ load(model\_path, trainable=F) : Recommender}
+};
+
+% 2. ANNMixin
+\node[mixin, right=1.4cm of recommender.north east, anchor=north west] (annmixin) {
+    \centering \textbf{\guillemotleft interface / mixin\guillemotright} \\ \textbf{ANNMixin}
+    \nodepart{two}
+    + \_ann\_supported : bool = True
+    \nodepart{three}
+    \textit{+ get\_vector\_measure()* : str} \\
+    \textit{+ get\_user\_vectors()* : np.ndarray} \\
+    \textit{+ get\_item\_vectors()* : np.ndarray}
+};
+
+% 3. ScoreException
+\node[exception, below=0.5cm of annmixin] (scoreexception) {
+    \centering \textbf{\guillemotleft exception\guillemotright} \\ \textbf{ScoreException}
+    \nodepart{two}
+    \textit{(Ném lỗi Cold-Start khi truy vấn user/item lạ)}
+};
+
+% 4. MF
+\node[class, below=0.5cm of scoreexception, rectangle split part fill={green!8, white, white}, text width=6.4cm] (mf) {
+    \centering \textbf{MF}
+    \nodepart{two}
+    + k : int = 10, max\_iter : int = 20 \\
+    + learning\_rate : float = 0.01, lambda\_reg : float = 0.02 \\
+    + use\_bias : bool = True \\
+    + u\_factors : np.ndarray \quad \textit{// $P \in \mathbb{R}^{|U| \times k}$} \\
+    + i\_factors : np.ndarray \quad \textit{// $Q \in \mathbb{R}^{|I| \times k}$} \\
+    + u\_biases, i\_biases : np.ndarray
+    \nodepart{three}
+    + \_\_init\_\_(name="MF", k=10, max\_iter=20, ...) \\
+    \# \_init(), \_fit\_sgd(), \_compute\_rmse() \\
+    + fit(train\_set, val\_set=None) : self \\
+    + score(u: int, i: int=None) : float | ndarray \\
+    + get\_vector\_measure() : str \\
+    + get\_user\_vectors(), get\_item\_vectors()
+};
+
+\draw[generalization] (mf.west) -- node[above, font=\scriptsize, sloped] {\textit{kế thừa}} (recommender.east |- mf.west);
+\draw[realization] (mf.east) -- ++(0.4, 0) |- node[pos=0.25, right, font=\scriptsize] {\textit{hiện thực}} (annmixin.east);
+\draw[dependency] (recommender.east |- scoreexception.west) -- node[above, font=\scriptsize] {\textit{lỗi}} (scoreexception.west);
+
+\end{tikzpicture}%
+}
+\caption{Sơ đồ lớp tầng mô hình ở giai đoạn 1.}
+\label{fig:model_uml_v1}
+\end{figure}
+
+\subsection{Kiến trúc mở rộng ở giai đoạn 2}
+
+Sang Giai đoạn 2, khi mở rộng hệ thống sang các mô hình xếp hạng không dự đoán điểm, kiến trúc v1 bộc lộ các điểm vỡ. Sơ đồ lớp v2 (Hình~\ref{fig:model_uml_v2}) thể hiện các cải tiến sau:
+\begin{itemize}
+    \item \textbf{Chuẩn hóa lớp cha \code{Recommender}:} Thêm cờ \code{predicts\_rating = True} để chặn lời gọi \code{rate()} trên các mô hình chỉ xếp hạng, đọc an toàn metadata qua \code{getattr}, và chuyển \code{rank()} sang \code{np.lexsort} đảm bảo thứ tự tất định khi hòa điểm.
+    \item \textbf{Bổ sung hai mô hình mới:} \code{PopularityRecommender} (\code{mode="count"|"positive"}) và \code{ItemKNN} (tính độ tương đồng Cosine thưa theo khối, tự sao lưu \code{user\_history} để không mất trạng thái sau \code{save()/load()}.
+    \item \textbf{Bổ sung Factory \& Registry:} Khai báo \code{MODEL\_REGISTRY} và hàm \code{build\_model()} trong \code{implement/models/\_\_init\_\_.py} nhằm loại bỏ việc gắn cứng lớp \code{MF} tại \code{main.py} và \code{compare.py}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}[
+    class/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=white,
+        drop shadow={opacity=0.1, shadow xshift=1.5pt, shadow yshift=-1.5pt},
+        rectangle split,
+        rectangle split parts=3,
+        rectangle split part fill={blue!8, white, white},
+        text width=6.3cm,
+        font=\scriptsize\ttfamily,
+        inner sep=3.5pt
+    },
+    mixin/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=white,
+        drop shadow={opacity=0.1, shadow xshift=1.5pt, shadow yshift=-1.5pt},
+        rectangle split,
+        rectangle split parts=3,
+        rectangle split part fill={orange!10, white, white},
+        text width=5.8cm,
+        font=\scriptsize\ttfamily,
+        inner sep=3.5pt
+    },
+    exception/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=white,
+        drop shadow={opacity=0.1, shadow xshift=1.5pt, shadow yshift=-1.5pt},
+        rectangle split,
+        rectangle split parts=2,
+        rectangle split part fill={red!8, white},
+        text width=5.8cm,
+        font=\scriptsize\ttfamily,
+        inner sep=3.5pt
+    },
+    factory/.style={
+        draw=black!75,
+        rounded corners=2pt,
+        fill=white,
+        drop shadow={opacity=0.1, shadow xshift=1.5pt, shadow yshift=-1.5pt},
+        rectangle split,
+        rectangle split parts=3,
+        rectangle split part fill={purple!10, white, white},
+        text width=6.3cm,
+        font=\scriptsize\ttfamily,
+        inner sep=3.5pt
+    },
+    generalization/.style={-{Triangle[open, length=7pt, width=5pt]}, line width=0.8pt},
+    realization/.style={-{Triangle[open, length=7pt, width=5pt]}, line width=0.8pt, dashed},
+    dependency/.style={-{Stealth[length=5pt]}, line width=0.7pt, dashed}
+]
+
+% 1. Recommender v2
+\node[class] (recommender) {
+    \centering \textbf{\guillemotleft base class\guillemotright} \\ \textbf{Recommender}
+    \nodepart{two}
+    + name : str \\
+    + trainable : bool = True \\
+    + \textbf{predicts\_rating : bool = True} \textit{(v2)} \\
+    + is\_fitted : bool = False \\
+    + num\_users, num\_items : int \\
+    + min\_rating, max\_rating : float \\
+    + global\_mean : float \\
+    \textit{+ total\_users, total\_items : int \guillemotleft prop\guillemotright}
+    \nodepart{three}
+    + \_\_init\_\_(name, trainable, verbose) \\
+    + knows\_user(u), knows\_item(i) : bool \\
+    \# \_check\_is\_fitted() : void \\
+    + fit(train\_set, val\_set=None) : self \textit{(getattr)} \\
+    \textit{+ score(u: int, i: int=None)* : float | ndarray} \\
+    + default\_score() : float \\
+    + rate(u, i, clipping=True) : float \textit{(guard)} \\
+    + rank(u, item\_indices=None, k=-1) : tuple \textit{(lexsort)} \\
+    + recommend(uid, k=-1, remove\_seen=F) : list \\
+    + save(save\_dir=None) : str \\
+    \underline{+ load(model\_path, trainable=F) : Recommender}
+};
+
+% 2. Registry & Factory
+\node[factory, below=1.4cm of recommender] (registry) {
+    \centering \textbf{\guillemotleft module / factory\guillemotright} \\ \textbf{models.\_\_init\_\_ (v2)}
+    \nodepart{two}
+    + MODEL\_REGISTRY : dict = \{\\
+    \quad "mf": MF, \\
+    \quad "popularity": PopularityRecommender, \\
+    \quad "itemknn": ItemKNN \\
+    \}
+    \nodepart{three}
+    + build\_model(model\_name, **kwargs) : Recommender
+};
+
+% 3. ANNMixin
+\node[mixin, right=2.0cm of recommender.north east, anchor=north west] (annmixin) {
+    \centering \textbf{\guillemotleft interface / mixin\guillemotright} \\ \textbf{ANNMixin}
+    \nodepart{two}
+    + \_ann\_supported : bool = True
+    \nodepart{three}
+    \textit{+ get\_vector\_measure()* : str} \\
+    \textit{+ get\_user\_vectors()* : np.ndarray} \\
+    \textit{+ get\_item\_vectors()* : np.ndarray}
+};
+
+% 4. ScoreException
+\node[exception, below=0.45cm of annmixin] (scoreexception) {
+    \centering \textbf{\guillemotleft exception\guillemotright} \\ \textbf{ScoreException}
+    \nodepart{two}
+    \textit{(Ném lỗi Cold-Start khi truy vấn user/item lạ)}
+};
+
+% 5. MF
+\node[class, below=0.45cm of scoreexception, rectangle split part fill={green!8, white, white}, text width=6.4cm] (mf) {
+    \centering \textbf{MF}
+    \nodepart{two}
+    + k : int = 10, max\_iter : int = 20 \\
+    + learning\_rate : float = 0.01, lambda\_reg : float = 0.02 \\
+    + use\_bias : bool = True \\
+    + u\_factors, i\_factors : np.ndarray \textit{($P, Q$)} \\
+    + u\_biases, i\_biases : np.ndarray \textit{($b_u, b_i$)}
+    \nodepart{three}
+    + \_\_init\_\_(name="MF", k=10, ...) \\
+    \# \_init(), \_fit\_sgd(), \_compute\_rmse() \\
+    + fit(train\_set, val\_set=None) : self \\
+    + score(u: int, i: int=None) : float | ndarray \\
+    + get\_vector\_measure(), get\_*\_vectors()
+};
+
+% 6. PopularityRecommender (v2)
+\node[class, below=0.45cm of mf, rectangle split part fill={teal!10, white, white}, text width=6.4cm] (popularity) {
+    \centering \textbf{PopularityRecommender (v2)}
+    \nodepart{two}
+    + predicts\_rating : bool = False \\
+    + mode : str = "count" \textit{("count" | "positive")} \\
+    + item\_counts : np.ndarray
+    \nodepart{three}
+    + \_\_init\_\_(name="Popularity", mode="count", ...) \\
+    + fit(train\_set, val\_set=None) : self \\
+    + score(u: int, i: int=None) : float64 | ndarray
+};
+
+% 7. ItemKNN (v2)
+\node[class, below=0.45cm of popularity, rectangle split part fill={teal!10, white, white}, text width=6.4cm] (itemknn) {
+    \centering \textbf{ItemKNN (v2)}
+    \nodepart{two}
+    + predicts\_rating : bool = False \\
+    + k : int = 50, binarize : bool = True \\
+    + user\_history : csr\_matrix \textit{(fix BRK-8)} \\
+    + sim\_mat : csc\_matrix
+    \nodepart{three}
+    + \_\_init\_\_(name="ItemKNN", k=50, binarize=True, ...) \\
+    + fit(train\_set, val\_set=None) : self \textit{(block cosine)} \\
+    + score(u: int, i: int=None) : float64 | ndarray
+};
+
+% Trục kế thừa chung
+\coordinate (inherit_trunk) at ([xshift=1.0cm]recommender.east |- mf.west);
+
+\draw[line width=0.8pt] (mf.west) -- (inherit_trunk);
+\draw[line width=0.8pt] (popularity.west) -| (inherit_trunk);
+\draw[line width=0.8pt] (itemknn.west) -| (inherit_trunk);
+\draw[generalization] (inherit_trunk) -- node[above, font=\scriptsize] {\textit{kế thừa}} (recommender.east |- mf.west);
+
+% Các quan hệ khác
+\draw[realization] (mf.east) -- ++(0.45, 0) |- node[pos=0.25, right, font=\scriptsize] {\textit{hiện thực}} (annmixin.east);
+\draw[dependency] (recommender.east |- scoreexception.west) -- node[above, font=\scriptsize] {\textit{lỗi}} (scoreexception.west);
+\draw[dependency] (registry.north) -- node[right, font=\scriptsize] {\textit{khởi tạo}} (recommender.south);
+
+\end{tikzpicture}%
+}
+\caption{Sơ đồ lớp mở rộng của tầng mô hình ở giai đoạn 2.}
+\label{fig:model_uml_v2}
+\end{figure}
+
+
+%---------------------------------------------------------
+\section{Các thành phần tái cấu trúc và mở rộng}
+
+Tầng Mô hình v2 giữ nguyên thuật toán \code{MF}~\cite{koren2009matrix}, giao diện \code{ANNMixin} và ngoại lệ \code{ScoreException} của v1, đồng thời cập nhật lớp cơ sở và bổ sung ba thành phần mới:
+
+\paragraph{1. Tái cấu trúc lớp cơ sở \code{Recommender}}
+\begin{itemize}
+    \item \textbf{Phân tách giao diện xếp hạng và dự đoán điểm:} Bổ sung thuộc tính lớp \code{predicts\_rating = True}. Trong phương thức \code{rate()}, hệ thống kiểm tra ngay sau \code{\_check\_is\_fitted()}; nếu lớp con đặt \code{predicts\_rating = False}, lời gọi sẽ trả về \code{NotImplementedError} thay vì ép một điểm xếp hạng vào miền [\code{min\_rating}, \code{max\_rating}].
+    \item \textbf{Truy xuất thuộc tính thống kê linh hoạt trong \code{fit()}:} Chuyển từ truy cập trực tiếp \code{train\_set.min\_rating}, \code{max\_rating}, \code{global\_mean} sang \code{getattr(...)}, kết hợp tự tính dự phòng từ mảng đánh giá \code{train\_set.uir\_tuple[2]} nếu thiếu. Thứ tự kiểm tra \code{train\_set} rỗng vẫn được giữ ở đầu hàm nhằm tương thích với các đối tượng giả lập không có \code{uir\_tuple}.
+    \item \textbf{Xếp hạng tất định trong \code{rank()}:} Thay thế nhánh \code{np.argpartition} (khi $k \neq -1$) và \code{np.argsort(...)[::-1]} (khi $k = -1$) bằng cơ chế sắp xếp đa khóa ổn định:
+    \begin{equation}
+        \text{order} = \texttt{np.lexsort}\big(\texttt{np.arange}(|\mathbf{s}|),\, -\mathbf{s}\big)
+    \end{equation}
+    Quy tắc này đảm bảo điểm số giảm dần làm khóa chính và chỉ số vị trí tăng dần làm khóa phụ, loại bỏ hoàn toàn sự phụ thuộc thứ tự ngẫu nhiên khi xảy ra hòa điểm.
+\end{itemize}
+
+\paragraph{2. Mô hình cơ sở \code{PopularityRecommender}}
+\begin{itemize}
+    \item \textbf{Vai trò: } Cung cấp \textit{non-personalized baseline} tham khảo từ \code{MostPop} của Cornac~\cite{salah2020cornac}, kế thừa \code{Recommender} với \code{predicts\_rating = False}.
+    \item \textbf{Cơ chế tính độ phổ biến:} Trong \code{fit()}, mô hình thống kê tần suất xuất hiện của từng sản phẩm qua \code{np.bincount} trên \code{train\_set.uir\_tuple[1]} theo hai chế độ: \code{mode="count"} (đếm toàn bộ lượt tương tác) và \code{mode="positive"} (chỉ đếm các tương tác đạt ngưỡng $r_{ui} \ge 4{,}0$).
+    \item \textbf{Tránh hòa điểm và xử lý người dùng mới:} Phương thức \code{score(user\_idx, item\_idx)} tính điểm theo công thức:
+    \begin{equation}
+        s_i = c_i + 10^{-6} \cdot \frac{|I| - i}{|I|}
+    \end{equation}
+    và bắt buộc trả về kiểu \code{np.float64} để tránh sai số làm tròn khi $|I|$ lớn. Do độ phổ biến không phụ thuộc cá nhân, mô hình không trả về \code{ScoreException} khi gặp người dùng mới, chỉ trả về ngoại lệ này nếu \code{item\_idx} không nằm trong tập huấn luyện.
+\end{itemize}
+
+\paragraph{3. Mô hình lọc cộng tác \code{ItemKNN}}
+\begin{itemize}
+    \item \textbf{Vai trò:} Cài đặt thuật toán lọc cộng tác dựa trên láng giềng sản phẩm (\textit{Item-based k-Nearest Neighbors})~\cite{sarwar2001item}, kế thừa \code{Recommender} với \code{predicts\_rating = False} và các siêu tham số \code{k=50}, \code{binarize=True}.
+    \item \textbf{Tính độ tương đồng theo khối:} Trong \code{fit()}, mô hình lấy ma trận thưa \code{X = train\_set.csr\_matrix.copy()}, nhị phân hóa nếu \code{binarize=True}, chuẩn hóa $\ell_2$ theo từng cột sản phẩm và nhân ma trận thưa theo từng khối kích thước $512$ để tính độ tương đồng Cosine mà không cấp phát ma trận đặc $|I| \times |I|$ ($\approx 380$~MB). Với mỗi sản phẩm, đường chéo được gán về $0$ và chỉ giữ lại tối đa $k$ láng giềng dương lớn nhất vào ma trận thưa CSC \code{sim\_mat}.
+    \item \textbf{Bảo toàn lịch sử:} Do \code{Recommender.save()} bỏ qua \code{train\_set} khi deepcopy, \code{ItemKNN} chủ động lưu bản sao lịch sử tương tác vào thuộc tính riêng \code{self.user\_history}. Khi suy luận, phương thức \code{score()} kiểm tra cả \code{knows\_user()} lẫn \code{knows\_item()} (trả về \code{ScoreException} nếu chưa biết) và tính điểm thông qua tích thưa \code{user\_history[user\_idx] @ sim\_mat} ở độ chính xác \code{float64}.
+\end{itemize}
+
+\paragraph{4. Bộ đăng ký \code{MODEL\_REGISTRY} và hàm khởi tạo \code{build\_model()}}
+\begin{itemize}
+    \item \textbf{Vai trò:} Tập trung danh mục ánh xạ tên chuỗi sang lớp mô hình tại \code{implement/models/\_\_init\_\_.py} với khóa \code{"mf"}, \code{"popularity"} và \code{"itemknn"}.
+    \item \textbf{Giao diện thống nhất:} Hàm factory \code{build\_model(model\_name, **kwargs)} chuẩn hóa tên đầu vào và trả về \code{ValueError} liệt kê đầy đủ các khóa hợp lệ nếu tên không tồn tại. Việc đặt tên tham số đầu là \code{model\_name} tránh xung đột với tham số \code{name} truyền qua \code{**kwargs} vào các lớp con.
+\end{itemize}
+
+%---------------------------------------------------------
+\section{Thiết kế OOP, nguyên tắc SOLID và đánh đổi}
+
+\subsection{Củng cố OOP và các nguyên tắc SOLID qua giai đoạn 2}
+
+Quá trình mở rộng hệ thống từ một mô hình dự đoán rating duy nhất sang nhiều dòng mô hình đã giúp phát hiện và khắc phục trực tiếp các vi phạm nguyên tắc SOLID còn tiềm ẩn từ v1:
+
+\begin{itemize}
+    \item \textbf{Liskov Substitution Principle (LSP) — Khắc phục \brk{BRK-5} và \brk{BRK-6}:} Ở v1, nếu lớp con chỉ phục vụ xếp hạng như \code{PopularityRecommender} hoặc \code{ItemKNN} thay thế \code{Recommender}, gọi \code{rate()} sẽ trả về con số bị \code{clip()} sai ngữ nghĩa hoặc gây lỗi \code{TypeError}, đồng thời đầu ra \code{rank()} bị bất định khi điểm bằng nhau. Việc bổ sung \code{predicts\_rating} và chuẩn hóa \code{np.lexsort} đảm bảo mọi lớp con đều tuân thủ quy chuẩn hành vi nhất quán và tất định.
+    \item \textbf{Interface Segregation Principle (ISP) — Khắc phục \brk{BRK-6}:} Lớp cha \code{Recommender} ở v1 ép mọi tập dữ liệu huấn luyện phải có sẵn các trường thống kê rating (\code{min\_rating}, \code{max\_rating}, \code{global\_mean}). Cơ chế truy xuất linh hoạt qua \code{getattr} và tách biệt vai trò qua \code{predicts\_rating} giúp các mô hình xếp hạng không bị phụ thuộc cứng vào các thống kê điểm số này.
+    \item \textbf{Open/Closed Principle (OCP) và Dependency Inversion Principle (DIP) — Khắc phục \brk{BRK-12}:} Trước đây \code{main.py} và \code{compare.py} khởi tạo trực tiếp lớp \code{MF}, buộc phải sửa mã nguồn ở tầng trên mỗi khi có mô hình mới. Khi chuyển sang khởi tạo thông qua \code{MODEL\_REGISTRY} và \code{build\_model()}, tầng Dịch vụ và công cụ đánh giá chỉ phụ thuộc vào tên cấu hình và giao diện trừu tượng \code{Recommender}.
+    \item \textbf{Encapsulation và State Persistence — Khắc phục \brk{BRK-8}:} Lớp cha \code{Recommender.\_\_deepcopy\_\_} tự ý loại bỏ \code{train\_set} qua \code{ignored\_attrs} nhằm tối ưu dung lượng lưu trữ cho \code{MF}. Tuy nhiên với mô hình dựa trên bộ nhớ như \code{ItemKNN}, điều này làm mất dữ liệu cần thiết sau khi \code{load()}. Giải pháp cho phép \code{ItemKNN} tự đóng gói \code{user\_history} tách biệt khỏi \code{train\_set} bảo toàn trọn vẹn trạng thái phục vụ độc lập.
+\end{itemize}
+
+\subsection{Các quyết định thiết kế và đánh đổi}
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp các quyết định thiết kế và đánh đổi tại Model Layer v2.}
+\label{tab:model_tradeoffs_v2}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Quyết định thiết kế} & \textbf{Lợi ích đạt được} & \textbf{Đánh đổi chấp nhận} \\
+\midrule
+Dùng \code{np.lexsort} thay cho \code{argpartition} trong \code{rank()} & Đảm bảo thứ tự Top-$K$ tất định $100\%$ khi hòa điểm giữa các lần chạy và với các mô hình điểm rời rạc. & Độ phức tạp xếp hạng tăng từ $\mathcal{O}(N + K \log K)$ lên $\mathcal{O}(N \log N)$; thực nghiệm cho thấy thời gian \code{rank()} của \code{MF} vẫn ổn định quanh $2{,}0$--$2{,}3$~giây và khớp hoàn toàn kiểm thử hồi quy v1. \\
+\addlinespace
+Dùng cờ \code{predicts\_rating} thay cho tách thành hai lớp cơ sở riêng biệt & Giữ nguyên cấu trúc lớp cha \code{Recommender} và bảo toàn tương thích ngược tuyệt đối với toàn bộ tầng Đánh giá và kiểm thử v1. & Các lớp con xếp hạng vẫn kế thừa phương thức \code{rate()} trên giao diện nhưng bị chặn tại thời điểm chạy bằng ngoại lệ \code{NotImplementedError}. \\
+\addlinespace
+Tính Cosine theo khối $512$ và lưu riêng \code{user\_history} ở \code{ItemKNN} & Tránh cấp phát ma trận đặc $\sim 380$~MB khi huấn luyện và vẫn phục vụ được bình thường sau \code{save()}/\code{load()}. & Dung lượng tệp \code{.pkl} của \code{ItemKNN} lớn hơn \code{MF} (phải chứa cả \code{user\_history} và \code{sim\_mat}), thời gian suy luận chậm hơn do nhân ma trận thưa. \\
+\addlinespace
+Simple Factory \code{build\_model(model\_name, **kwargs)} & Loại bỏ hoàn toàn gắn cứng \code{MF} ở \code{main.py} và \code{compare.py}; dễ dàng mở rộng mô hình qua \code{MODEL\_REGISTRY}. & Tầng gọi phải truyền bộ \code{**kwargs} phù hợp từng mô hình (ví dụ \code{MF} nhận \code{k}, còn \code{Popularity} nhận \code{mode}). \\
+\bottomrule
+\end{tabularx}
+\end{table}

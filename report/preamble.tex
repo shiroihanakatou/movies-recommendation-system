@@ -1,19 +1,11 @@
-% Engine: XeLaTeX. Build from this directory with `latexmk -xelatex main.tex`.
-\usepackage{fontspec}
-\setmainfont{Times New Roman}
-\setmonofont{Consolas}
-\usepackage[main=vietnamese,english]{babel}
-\usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{graphicx}
-\usepackage{xcolor}
-\usepackage{siunitx}
+% Engine: pdfLaTeX (kèm biber). Build bằng: latexmk -pdf main.tex
+\usepackage{lmodern}
+\usepackage{anyfontsize}
 \usepackage{fvextra}
-\usepackage{hyperref}
+\usetikzlibrary{shapes.multipart, positioning, arrows.meta, shadows}
+\setcounter{tocdepth}{1}
 
 \sisetup{
-    output-decimal-marker = {,},
-    group-separator = {.},
-    group-minimum-digits = 4,
     group-digits = integer
 }
 
@@ -26,12 +18,4 @@
     fontsize=\small,
     breaklines=true,
     frame=single
-}
-
-\renewcommand{\bibname}{Tài liệu tham khảo}
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue,
-    urlcolor=blue,
-    citecolor=blue
 }

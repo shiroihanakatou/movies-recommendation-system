@@ -1,39 +1,39 @@
-\documentclass[12pt,a4paper]{report}
+% !TEX program = pdflatex
+% !BIB program = biber
+\documentclass[vietnamese]{reportDoCS2025}
+
 \input{preamble}
 \input{macros}
 
+%--------------------------------------
+\university{ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH}
+\school{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}
+\title{HỆ THỐNG GỢI Ý PHIM}
+\subtitle{Báo Cáo Đồ Án 2 \\ Mở rộng đánh giá theo thời gian và mô hình xếp hạng}
+
+\students{%
+  \textbf{25122003} -- Lê Thanh Phi \\
+  \textbf{25122007} -- Trần Đình Hưng \\
+  \textbf{25122015} -- Nguyễn Quốc Thái \\
+  \textbf{25122034} -- Vương Thành Phát
+}
+\team{FMM team}
+\supervisors{TS. Lê Trung Hoàng}
+
+%--------------------------------------
+\addbibresource{references.bib}
+\addbibresource{bib/phat.bib}
+\addbibresource{bib/thai.bib}
+\addbibresource{bib/hung.bib}
+
 \begin{document}
 
-\begin{titlepage}
-    \centering
-    {\large TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\\
-    ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par}
-    \vfill
-    {\Large\bfseries BÁO CÁO ĐỒ ÁN 2\par}
-    \vspace{1cm}
-    {\huge\bfseries HỆ THỐNG GỢI Ý PHIM\par}
-    \vspace{0.5cm}
-    {\large Mở rộng đánh giá theo thời gian và mô hình xếp hạng\par}
-    \vfill
-    {\Large\bfseries FMM team\par}
-    \vspace{0.5cm}
-    \begin{tabular}{ll}
-        25122003 & Lê Thanh Phi \\
-        25122007 & Trần Đình Hưng \\
-        25122015 & Nguyễn Quốc Thái \\
-        25122034 & Vương Thành Phát
-    \end{tabular}
-    \vfill
-    {\large GVHD: TS. Lê Trung Hoàng\par}
-    \vspace{1cm}
-\end{titlepage}
-
-\pagenumbering{roman}
-\tableofcontents
-\listoffigures
-\listoftables
-\clearpage
-\pagenumbering{arabic}
+\cover
+\numRoman
+\contents
+\listImages
+\listTables
+\pageNumber
 
 \chapter{Mở đầu}
 \input{chapters/00_intro}
@@ -59,8 +59,8 @@
 \chapter{Kết luận và Hướng phát triển}
 \input{chapters/07_conclusion}
 
+\clearpage
 \nocite{*}
-\bibliographystyle{IEEEtran}
-\bibliography{references,bib/phat,bib/thai,bib/hung}
+\printbibliography
 
 \end{document}

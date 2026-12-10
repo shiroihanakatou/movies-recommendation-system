@@ -1,0 +1,38 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+left to right direction
+package "Evaluation v2" {
+ class BaseMethod {
+  +fmt : UIR or UIRT
+  +diagnostics
+  +build(train_data, test_data)
+  +evaluate(model, metrics)
+  -_validate_records(records, n_fields=3)
+  -_evaluate(model, train_set, test_set, metrics)
+ }
+ class StratifiedSplit {
+ +split(interactions)
+}
+ class TemporalSplit #DDFFDD {
+ +split(interactions)
+}
+ class "SPLIT_REGISTRY" as Registry <<mapping>> #DDFFDD
+ class "ranking_eval()" as ranking_eval <<function>>
+ StratifiedSplit --|> BaseMethod
+ TemporalSplit --|> BaseMethod
+ Registry ..> StratifiedSplit
+ Registry ..> TemporalSplit
+ ranking_eval ..> BaseMethod : uses _evaluate
+}
+class Dataset <<external>>
+abstract class RankingMetric <<external>> {
+ +compute(gt_pos, pd_rank)
+}
+BaseMethod ..> Dataset : build
+BaseMethod ..> RankingMetric : compute
+note bottom of ranking_eval
+ return_diagnostics is optional;
+ default return remains a pair.
+end note
+@enduml

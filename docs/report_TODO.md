@@ -106,7 +106,7 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | Xong | ID | Việc | Owner | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|---|
 | [ ] | B2.1 | Sửa PR theo comment của Phi, push (trước 11:00) | Mỗi người | P0 | 1 | 11:00 | |
-| [ ] | B2.2 | `05_breakage_log.tex`: bảng `BRK-1…12` theo SPEC mục 8 (lớp/hàm vỡ, giả định ngầm, SRP/OCP/LSP/ISP/DIP/Encapsulation), 2–3 tình huống tiêu biểu **dùng `\ref` tới chương đã có, không chép lại**, bài học "test cũ của v1 không bắt được BRK nào" | Phi | P0 | 2 | 10:00 | X3.5 |
+| [x] | B2.2 | `05_breakage_log.tex`: bảng `BRK-1…12` theo SPEC mục 8 (lớp/hàm vỡ, giả định ngầm, SRP/OCP/LSP/ISP/DIP/Encapsulation), 2–3 tình huống tiêu biểu **dùng `\ref` tới chương đã có, không chép lại**, bài học "test cũ của v1 không bắt được BRK nào" | Phi | P0 | 2 | 10:00 | X3.5 |
 | [ ] | B2.3 | `07_conclusion.tex`: tổng kết, 2 code smell (Evaluation import `Result`; `Recommender` không phải ABC), giới hạn & hướng mở rộng (`report_SPEC` mục 4) | Phi | P0 | 1,5 | 11:30 | |
 | [ ] | B2.4 | **G3:** review lần cuối, merge mọi PR còn lại; `report` biên dịch sạch | Phi | P0 | 0,5 | 12:00 | |
 | [ ] | B2.5 | **R4.3 ghép báo cáo:** thống nhất thuật ngữ theo SPEC (RG4), đánh số hình/bảng, xóa `??` và `\tbd`, kiểm tra lề bảng, mục lục, tài liệu tham khảo, các `\ref` chéo giữa chương | Phi | P0 | 4 | 16:30 | R4.3 |

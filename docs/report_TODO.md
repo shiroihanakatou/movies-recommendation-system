@@ -89,7 +89,7 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | [x] | B1.12 | UML Model Before/After → `figures/hung/` | P0 | 2 | G1 | R4.1 |
 | [x] | B1.13 | `03_model.tex`, phần A: `predicts_rating` + guard `rate()`, `PopularityRecommender` (công thức tie-break `float64`, user lạ), `MODEL_REGISTRY`/`build_model()`, `ItemKNN` | P0 | 2,5 | G2 | R4.2 |
 | [x] | B1.14 | `03_model.tex`, phần B: `\brk{BRK-5}` (`lexsort`, **đánh đổi O(N+K log K) → O(N log N)**, kết quả chạy lại golden MF), `\brk{BRK-6}`, `\brk{BRK-8}` kèm traceback từ `hung.md` | P0 | 2,5 | G2 | R4.2 |
-| [ ] | B1.15 | `06b_exp_models.tex`: MF vs Popularity vs ItemKNN (Cornac MF là mốc đối chiếu), chất lượng ranking vs `train_s`/`rank_s`; báo cáo trung thực kể cả kết quả bất lợi | P0 | 3 | G2 | R4.2, X3.4 |
+| [x] | B1.15 | `06b_exp_models.tex`: MF vs Popularity vs ItemKNN (Cornac MF là mốc đối chiếu), chất lượng ranking vs `train_s`/`rank_s`; báo cáo trung thực kể cả kết quả bất lợi | P0 | 3 | G2 | R4.2, X3.4 |
 | [ ] | B1.16 | Review PR của Phi: `00_intro.tex` và khung biên dịch | P0 | 0,5 | tối | |
 
 **Phi (Service + Mở đầu + Review)**

@@ -76,11 +76,11 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 
 | Xong | ID | Việc | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|
-| [ ] | B1.7 | UML Evaluation Before/After → `figures/thai/` | P0 | 2 | G1 | R4.1 |
-| [ ] | B1.8 | `02_evaluation.tex`, phần A: `TemporalSplit` (thuật toán, `t_u`, bất biến), `SPLIT_REGISTRY`, chuẩn hóa `diagnostics` (6 khóa mới + 5 khóa cũ) | P0 | 2,5 | G2 | R4.2 |
-| [ ] | B1.9 | `02_evaluation.tex`, phần B: `\brk{BRK-2}`, `-3`, `-7`, `-9` (P2, nêu rõ), `-11` kèm traceback từ `thai.md` | P0 | 2 | G2 | R4.2 |
-| [ ] | B1.10 | `06a_exp_evaluation.tex`: Stratified vs Temporal (điểm số, `n_unknown_dropped`, `evaluated_users`; nêu rõ Temporal tất định nên 3 seed chỉ khác khởi tạo MF). Đưa biểu đồ X3.3 vào `figures/thai/` nếu chưa có | P0 | 3 | G2 | R4.2, X3.3-3.4 |
-| [ ] | B1.11 | Review PR của Phi: UML Service và `04a_service_core.tex` | P0 | 0,5 | tối | |
+| [x] | B1.7 | UML Evaluation Before/After → `figures/thai/` | P0 | 2 | G1 | R4.1 |
+| [x] | B1.8 | `02_evaluation.tex`, phần A: `TemporalSplit` (thuật toán, `t_u`, bất biến), `SPLIT_REGISTRY`, chuẩn hóa `diagnostics` (6 khóa mới + 5 khóa cũ) | P0 | 2,5 | G2 | R4.2 |
+| [x] | B1.9 | `02_evaluation.tex`, phần B: `\brk{BRK-2}`, `-3`, `-7`, `-9` (P2, nêu rõ), `-11` kèm traceback từ `thai.md` | P0 | 2 | G2 | R4.2 |
+| [x] | B1.10 | `06a_exp_evaluation.tex`: Stratified vs Temporal (điểm số, `n_unknown_dropped`, `evaluated_users`; nêu rõ Temporal tất định nên 3 seed chỉ khác khởi tạo MF). Đưa biểu đồ X3.3 vào `figures/thai/` nếu chưa có | P0 | 3 | G2 | R4.2, X3.3-3.4 |
+| [x] | B1.11 | Review PR của Phi: UML Service và `04a_service_core.tex` | P0 | 0,5 | tối | |
 
 **Hưng (Model + so sánh model)**
 

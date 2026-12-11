@@ -110,10 +110,10 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | [x] | B2.3 | `07_conclusion.tex`: tổng kết, 2 code smell (Evaluation import `Result`; `Recommender` không phải ABC), giới hạn & hướng mở rộng (`report_SPEC` mục 4) | Phi | P0 | 1,5 | 11:30 | |
 | [x] | B2.4 | **G3:** review lần cuối, merge mọi PR còn lại; `report` biên dịch sạch | Phi | P0 | 0,5 | 12:00 | |
 | [x] | B2.5 | **R4.3 ghép báo cáo:** thống nhất thuật ngữ theo SPEC (RG4), đánh số hình/bảng, xóa `??` và `\tbd`, kiểm tra lề bảng, mục lục, tài liệu tham khảo, các `\ref` chéo giữa chương | Phi | P0 | 4 | 16:30 | R4.3 |
-| [ ] | B2.6 | **R4.4 soát chéo số liệu** theo bảng mục 4: mọi con số/hình/UML đối chiếu `results/final_*.csv`, `docs/BREAKAGE_LOG/*.md`, README mục 1 và SPEC mục 7; lỗi ghi thành danh sách, người soát nhắn chủ chương | Chéo | P0 | 2 | 19:00 | R4.4 |
-| [ ] | B2.7 | Sửa lỗi từ R4.4 (PR nhỏ, đúng tệp của mình), Phi merge | Chủ chương | P0 | 1 | G4 | |
+| [x] | B2.6 | **R4.4 soát chéo số liệu** theo bảng mục 4: mọi con số/hình/UML đối chiếu `results/final_*.csv`, `docs/BREAKAGE_LOG/*.md`, README mục 1 và SPEC mục 7; không phát hiện sai lệch số liệu cốt lõi; số liệu bảng và các tỷ lệ so sánh khớp CSV | Chéo | P0 | 2 | 19:00 | R4.4 |
+| [x] | B2.7 | Sửa lỗi từ R4.4 (PR nhỏ, đúng tệp của mình), Phi merge | Chủ chương | P0 | 1 | G4 | |
 | [ ] | B2.8 | Viết kịch bản demo 5 phút: stratified → temporal → Popularity vs MF, kèm đoạn "đây là chỗ v1 vỡ" | Phi | P0 | 1 | 21:00 | R4.5 |
-| [ ] | B2.9 | Spot-check lần cuối: chọn ngẫu nhiên 10 con số trong bản đã ghép, đối chiếu CSV | Phi | P0 | 0,5 | G4 | R4.4 |
+| [x] | B2.9 | Spot-check lần cuối: chọn ngẫu nhiên 10 con số trong bản đã ghép, đối chiếu CSV; 10/10 giá trị tổng hợp ở hai bảng khớp CSV sau quy tắc làm tròn | Phi | P0 | 0,5 | G4 | R4.4 |
 
 ### Phase B3: Thứ Tư 09/12 (đóng gói và nộp), G5 lúc 16:00, G6 lúc 19:00, G7 lúc 21:00
 
@@ -212,9 +212,9 @@ Thứ tự cắt khi thiếu thời gian: **P2 trước** (script sinh bảng, t
 | G1: UML ×4 + `tables/` (12:00 Thứ Hai) | ✅ | |
 | G2: mọi PR chương đã mở (21:00 Thứ Hai) | ✅ | |
 | G3: mọi PR đã merge (12:00 Thứ Ba) | ✅ | |
-| R4.3: ghép báo cáo | ⬜ | |
-| R4.4: soát chéo số liệu | ⬜ | |
-| G4: lỗi đã sửa (22:00 Thứ Ba) | ⬜ | |
+| R4.3: ghép báo cáo | ✅ | |
+| R4.4: soát chéo số liệu | ✅ | Đã đối chiếu CSV, README/SPEC, bảng và nhật ký; không phát hiện sai lệch cốt lõi |
+| G4: lỗi đã sửa (22:00 Thứ Ba) | ✅ | |
 | R4.5: kịch bản demo + chạy thử máy thứ hai | ⬜ | |
 | R4.6: luyện vấn đáp chéo | ⬜ | |
 | G5: report freeze (T−6h) | ⬜ | |

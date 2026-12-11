@@ -1,0 +1,29 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+left to right direction
+package "Evaluation v1" {
+ class BaseMethod {
+  +build(train_data, test_data)
+  +evaluate(model, metrics)
+  -_validate_records(records)
+  -_evaluate(model, train_set, test_set, metrics)
+  +diagnostics
+ }
+ class StratifiedSplit {
+  +split(interactions)
+ }
+ class "ranking_eval()" as ranking_eval <<function>>
+ StratifiedSplit --|> BaseMethod
+ ranking_eval ..> BaseMethod : uses _evaluate
+}
+class Dataset <<external>>
+abstract class RankingMetric <<external>> {
+ +compute(gt_pos, pd_rank)
+}
+BaseMethod ..> Dataset : build
+BaseMethod ..> RankingMetric : compute
+note bottom of BaseMethod
+ v1: UIR; validation assumes 3 fields.
+end note
+@enduml

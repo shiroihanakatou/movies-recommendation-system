@@ -215,7 +215,7 @@ Thứ tự cắt khi thiếu thời gian: **P2 trước** (script sinh bảng, t
 | R4.3: ghép báo cáo | ✅ | |
 | R4.4: soát chéo số liệu | ✅ | Đã đối chiếu CSV, README/SPEC, bảng và nhật ký; không phát hiện sai lệch cốt lõi |
 | G4: lỗi đã sửa (22:00 Thứ Ba) | ✅ | |
-| R4.5: kịch bản demo + chạy thử máy thứ hai | ⬜ | |
+| R4.5: kịch bản demo + chạy thử máy thứ hai | ⬜ | Xong chạy thử máy thứ hai |
 | R4.6: luyện vấn đáp chéo | ⬜ | |
 | G5: report freeze (T−6h) | ⬜ | |
 | G6: PDF cuối + checklist (T−3h) | ⬜ | |

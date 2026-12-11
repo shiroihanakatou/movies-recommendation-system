@@ -100,7 +100,9 @@ Sau khi build, evaluator nhóm các interaction test còn lại theo user và x�
 Chỉ những user có ít nhất một positive hợp lệ mới được tính metric; điểm cuối là trung bình theo user được đánh giá.
 Do đó, số interaction được giữ và số user được chấm phản ánh hai đại lượng khác nhau.
 
-\code{\_evaluate()} trả năm khóa: \code{test\_users}, \code{evaluated\_users}, \code{skipped\_unknown\_users}, \code{skipped\_no\_positive\_users} và \code{unknown\_item\_interactions}.
+{\raggedright\emergencystretch=2em
+\code{\_evaluate()} trả năm khóa: \code{test\_users}, \code{evaluated\_users}, \code{skipped\_\allowbreak unknown\_\allowbreak users}, \code{skipped\_\allowbreak no\_\allowbreak positive\_\allowbreak users} và \code{unknown\_\allowbreak item\_\allowbreak interactions}.
+\par}
 \code{evaluate()} cập nhật các khóa này vào diagnostics đã ghi ở bước build.
 Vì \code{unknown\_item\_interactions} được đếm trên test đã lọc, nó bằng 0 trong luồng build thông thường và không thay thế cho \code{n\_unknown\_dropped}.
 

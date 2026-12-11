@@ -28,7 +28,7 @@ Hình~\ref{fig:phat_uml_data_before} và Hình~\ref{fig:phat_uml_data_after} đ�
 
 \subsection{Đọc và lọc dữ liệu trong \code{Reader} và \code{movielens}}
 \label{sec:phat_reader_movielens}
-Trong \code{implement/\allowbreak data/\allowbreak reader.py}, phương thức \code{Reader.\allowbreak read(fpath, fmt="UIR", sep=",", skip\_\allowbreak line=0)} sử dụng \code{validate\_\allowbreak format(fmt, ["UIR", "UIRT"])} để chấp nhận cả hai định dạng.
+Trong \code{implement/\allowbreak data/\allowbreak reader.py}, phương thức \code{Reader.\allowbreak read(fpath,\allowbreak fmt="UIR",\allowbreak sep=",",\allowbreak skip\_\allowbreak line=0)} sử dụng \code{validate\_\allowbreak format(fmt, ["UIR", "UIRT"])} để chấp nhận cả hai định dạng.
 Khi \code{fmt == "UIRT"}, bộ đọc yêu cầu mỗi dòng hợp lệ có ít nhất 4 cột và ép kiểu trường thứ tư thành số nguyên theo công thức \code{ts = int(float(tokens[3]))}, trả về bản ghi 4 phần tử \code{(uid, iid, rating, ts)}.
 Nếu thiếu cột thứ tư hoặc giá trị timestamp không phải số hợp lệ, hệ thống ném ngoại lệ \code{DataFormatError} kèm số dòng (\code{line\_num}) và nội dung gốc (\code{line\_content}).
 Nếu tệp sau khi bỏ qua dòng tiêu đề và dòng chú thích không còn bản ghi nào, phương thức ném \code{EmptyDataError}.

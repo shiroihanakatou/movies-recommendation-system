@@ -56,6 +56,9 @@
     \RequirePackage{microtype}
 \fi
 
+% Load before csquotes; fvextra also loads lineno support.
+\RequirePackage{fvextra}
+
 % Bibliography and citations
 \RequirePackage{csquotes}
 \RequirePackage[backend=biber]{biblatex} % Explicit backend resolves some patching warnings
@@ -205,6 +208,7 @@
 % Enhanced cover page
 %--------------------------------------
 \newcommand{\cover}{
+    \hypersetup{pageanchor=false}
     \begin{titlepage}
         \begin{center}
             \vspace*{1cm}
@@ -262,6 +266,7 @@
             {\large \textbf{\if@vietnamese Thành phố Hồ Chí Minh\else Ho Chi Minh City\fi, \today}}
         \end{center}
     \end{titlepage}
+        \hypersetup{pageanchor=true}
     \pageNumber
 }
 

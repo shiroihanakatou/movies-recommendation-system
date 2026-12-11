@@ -67,6 +67,7 @@
     \# \_check\_is\_fitted() : void \\
     + fit(train\_set, val\_set=None) : self \\
     \textit{+ score(user\_idx: int, item\_idx: int=None)* : float | ndarray} \\
+    \raggedright
     + default\_score() : float \\
     + rate(user\_idx: int, item\_idx: int, clipping=True) : float \\
     + rank(user\_idx: int, item\_indices=None, k=-1) : tuple \\
@@ -128,7 +129,7 @@ Sang Giai đoạn 2, khi mở rộng hệ thống sang các mô hình xếp hạ
 \begin{itemize}
     \item \textbf{Chuẩn hóa lớp cha \code{Recommender}:} Thêm cờ \code{predicts\_rating = True} để chặn lời gọi \code{rate()} trên các mô hình chỉ xếp hạng, đọc an toàn metadata qua \code{getattr}, và chuyển \code{rank()} sang \code{np.lexsort} đảm bảo thứ tự tất định khi hòa điểm.
     \item \textbf{Bổ sung hai mô hình mới:} \code{PopularityRecommender} (\code{mode="count"|"positive"}) và \code{ItemKNN} (tính độ tương đồng Cosine thưa theo khối, tự sao lưu \code{user\_history} để không mất trạng thái sau \code{save()/load()}.
-    \item \textbf{Bổ sung Factory \& Registry:} Khai báo \code{MODEL\_REGISTRY} và hàm \code{build\_model()} trong \code{implement/models/\_\_init\_\_.py} nhằm loại bỏ việc gắn cứng lớp \code{MF} tại \code{main.py} và \code{compare.py}.
+    \item \textbf{Bổ sung Factory \& Registry:} Khai báo \code{MODEL\_REGISTRY} và hàm \code{build\_model()} trong \code{implement/\allowbreak models/\allowbreak \_\_init\_\_.py} nhằm loại bỏ việc gắn cứng lớp \code{MF} tại \code{main.py} và \code{compare.py}.
 \end{itemize}
 
 \begin{figure}[H]
@@ -317,8 +318,8 @@ Tầng Mô hình v2 giữ nguyên thuật toán \code{MF}~\cite{koren2009matrix}
 \paragraph{1. Tái cấu trúc lớp cơ sở \code{Recommender}}
 \begin{itemize}
     \item \textbf{Phân tách giao diện xếp hạng và dự đoán điểm:} Bổ sung thuộc tính lớp \code{predicts\_rating = True}. Trong phương thức \code{rate()}, hệ thống kiểm tra ngay sau \code{\_check\_is\_fitted()}; nếu lớp con đặt \code{predicts\_rating = False}, lời gọi sẽ trả về \code{NotImplementedError} thay vì ép một điểm xếp hạng vào miền [\code{min\_rating}, \code{max\_rating}].
-    \item \textbf{Truy xuất thuộc tính thống kê linh hoạt trong \code{fit()}:} Chuyển từ truy cập trực tiếp \code{train\_set.min\_rating}, \code{max\_rating}, \code{global\_mean} sang \code{getattr(...)}, kết hợp tự tính dự phòng từ mảng đánh giá \code{train\_set.uir\_tuple[2]} nếu thiếu. Thứ tự kiểm tra \code{train\_set} rỗng vẫn được giữ ở đầu hàm nhằm tương thích với các đối tượng giả lập không có \code{uir\_tuple}.
-    \item \textbf{Xếp hạng tất định trong \code{rank()}:} Thay thế nhánh \code{np.argpartition} (khi $k \neq -1$) và \code{np.argsort(...)[::-1]} (khi $k = -1$) bằng cơ chế sắp xếp đa khóa ổn định:
+    \item \textbf{Truy xuất thuộc tính thống kê linh hoạt trong \code{fit()}:} Chuyển từ truy cập trực tiếp \code{train\_\allowbreak set.\allowbreak min\_\allowbreak rating}, \code{max\_rating}, \code{global\_mean} sang \code{getattr(...)}, kết hợp tự tính dự phòng từ mảng đánh giá \code{train\_\allowbreak set.\allowbreak uir\_\allowbreak tuple[2]} nếu thiếu. Thứ tự kiểm tra \code{train\_set} rỗng vẫn được giữ ở đầu hàm nhằm tương thích với các đối tượng giả lập không có \code{uir\_tuple}.
+    \item \textbf{Xếp hạng tất định trong \code{rank()}:} Thay thế nhánh \code{np.\allowbreak argpartition} (khi $k \neq -1$) và \code{np.\allowbreak argsort(...)\allowbreak [::-1]} (khi $k = -1$) bằng cơ chế sắp xếp đa khóa ổn định:
     \begin{equation}
         \text{order} = \texttt{np.lexsort}\big(\texttt{np.arange}(|\mathbf{s}|),\, -\mathbf{s}\big)
     \end{equation}
@@ -339,7 +340,7 @@ Tầng Mô hình v2 giữ nguyên thuật toán \code{MF}~\cite{koren2009matrix}
 \paragraph{3. Mô hình lọc cộng tác \code{ItemKNN}}
 \begin{itemize}
     \item \textbf{Vai trò:} Cài đặt thuật toán lọc cộng tác dựa trên láng giềng sản phẩm (\textit{Item-based k-Nearest Neighbors})~\cite{sarwar2001item}, kế thừa \code{Recommender} với \code{predicts\_rating = False} và các siêu tham số \code{k=50}, \code{binarize=True}.
-    \item \textbf{Tính độ tương đồng theo khối:} Trong \code{fit()}, mô hình lấy ma trận thưa \code{X = train\_set.csr\_matrix.copy()}, nhị phân hóa nếu \code{binarize=True}, chuẩn hóa $\ell_2$ theo từng cột sản phẩm và nhân ma trận thưa theo từng khối kích thước $512$ để tính độ tương đồng Cosine mà không cấp phát ma trận đặc $|I| \times |I|$ ($\approx 380$~MB). Với mỗi sản phẩm, đường chéo được gán về $0$ và chỉ giữ lại tối đa $k$ láng giềng dương lớn nhất vào ma trận thưa CSC \code{sim\_mat}.
+    \item \textbf{Tính độ tương đồng theo khối:} Trong \code{fit()}, mô hình lấy ma trận thưa \code{X = train\_\allowbreak set.\allowbreak csr\_\allowbreak matrix.\allowbreak copy()}, nhị phân hóa nếu \code{binarize=True}, chuẩn hóa $\ell_2$ theo từng cột sản phẩm và nhân ma trận thưa theo từng khối kích thước $512$ để tính độ tương đồng Cosine mà không cấp phát ma trận đặc $|I| \times |I|$ ($\approx 380$~MB). Với mỗi sản phẩm, đường chéo được gán về $0$ và chỉ giữ lại tối đa $k$ láng giềng dương lớn nhất vào ma trận thưa CSC \code{sim\_mat}.
     \item \textbf{Bảo toàn lịch sử:} Do \code{Recommender.save()} bỏ qua \code{train\_set} khi deepcopy, \code{ItemKNN} chủ động lưu bản sao lịch sử tương tác vào thuộc tính riêng \code{self.user\_history}. Khi suy luận, phương thức \code{score()} kiểm tra cả \code{knows\_user()} lẫn \code{knows\_item()} (trả về \code{ScoreException} nếu chưa biết) và tính điểm thông qua tích thưa \code{user\_history[user\_idx] @ sim\_mat} ở độ chính xác \code{float64}.
 \end{itemize}
 
@@ -380,7 +381,7 @@ Dùng cờ \code{predicts\_rating} thay cho tách thành hai lớp cơ sở riê
 \addlinespace
 Tính Cosine theo khối $512$ và lưu riêng \code{user\_history} ở \code{ItemKNN} & Tránh cấp phát ma trận đặc $\sim 380$~MB khi huấn luyện và vẫn phục vụ được bình thường sau \code{save()}/\code{load()}. & Dung lượng tệp \code{.pkl} của \code{ItemKNN} lớn hơn \code{MF} (phải chứa cả \code{user\_history} và \code{sim\_mat}), thời gian suy luận chậm hơn do nhân ma trận thưa. \\
 \addlinespace
-Simple Factory \code{build\_model(model\_name, **kwargs)} & Loại bỏ hoàn toàn gắn cứng \code{MF} ở \code{main.py} và \code{compare.py}; dễ dàng mở rộng mô hình qua \code{MODEL\_REGISTRY}. & Tầng gọi phải truyền bộ \code{**kwargs} phù hợp từng mô hình (ví dụ \code{MF} nhận \code{k}, còn \code{Popularity} nhận \code{mode}). \\
+Simple Factory \code{build\_\allowbreak model(\allowbreak model\_\allowbreak name,\allowbreak **kwargs)} & Loại bỏ hoàn toàn gắn cứng \code{MF} ở \code{main.py} và \code{compare.py}; dễ dàng mở rộng mô hình qua \code{MODEL\_REGISTRY}. & Tầng gọi phải truyền bộ \code{**kwargs} phù hợp từng mô hình (ví dụ \code{MF} nhận \code{k}, còn \code{Popularity} nhận \code{mode}). \\
 \bottomrule
 \end{tabularx}
 \end{table}

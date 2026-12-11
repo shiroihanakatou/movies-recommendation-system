@@ -309,8 +309,9 @@ Hiện chỉ có `from .recommender import Recommender`, `from .mf import MF`, `
 from .popularity import PopularityRecommender
 from .itemknn import ItemKNN
 MODEL_REGISTRY = {"mf": MF, "popularity": PopularityRecommender, "itemknn": ItemKNN}
-def build_model(name, **kwargs): ...    # tên sai ⇒ ValueError liệt kê các tên hợp lệ
+def build_model(model_name, **kwargs): ...    # tên sai ⇒ ValueError liệt kê các tên hợp lệ
 ```
+Tham số chọn model được đặt tên `model_name` để `name` vẫn có thể được truyền qua `**kwargs` làm tham số khởi tạo của lớp model.
 và thêm tên lớp mới vào `__all__`. Mỗi package model có `__init__.py` một dòng (mẫu `models/mf/__init__.py`: `from .recom_mf import MF`); làm tương tự: `models/popularity/__init__.py` = `from .recom_popularity import PopularityRecommender` (và `models/itemknn/` nếu làm). Hiện `main.py` và `compare.py` **hard-code `MF`** (BRK-12); registry là cách gỡ. Chú ý import vòng.
 
 ---

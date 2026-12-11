@@ -17,15 +17,15 @@ Số liệu chi tiết được trích từ Bảng~\ref{tab:phat_stratified} và
         \midrule
         Stratified & \code{ItemKNN}    & 50 & $\mathbf{\num{0.18008} \pm \num{0.00423}}$ & $\mathbf{\num{0.24920} \pm \num{0.00803}}$ & \num{1.134} & \num{3.958} \\
         Stratified & \code{Popularity} & -- & $\num{0.09904} \pm \num{0.00370}$ & $\num{0.15503} \pm \num{0.00697}$ & \num{0.000} & \num{1.972} \\
-        Stratified & \code{Self MF}    & 10 & $\num{0.02276} \pm \num{0.00471}$ & $\num{0.03621} \pm \num{0.00953}$ & \num{11.564} & \num{2.196} \\
-        Stratified & \code{Self MF}    & 20 & $\num{0.02257} \pm \num{0.00441}$ & $\num{0.03620} \pm \num{0.00928}$ & \num{11.512} & \num{2.200} \\
-        Stratified & \code{Self MF}    & 50 & $\num{0.02285} \pm \num{0.00459}$ & $\num{0.03687} \pm \num{0.00976}$ & \num{11.675} & \num{2.301} \\
+        Stratified & Self MF    & 10 & $\num{0.02276} \pm \num{0.00471}$ & $\num{0.03621} \pm \num{0.00953}$ & \num{11.564} & \num{2.196} \\
+        Stratified & Self MF    & 20 & $\num{0.02257} \pm \num{0.00441}$ & $\num{0.03620} \pm \num{0.00928}$ & \num{11.512} & \num{2.200} \\
+        Stratified & Self MF    & 50 & $\num{0.02285} \pm \num{0.00459}$ & $\num{0.03687} \pm \num{0.00976}$ & \num{11.675} & \num{2.301} \\
         \midrule
         Temporal & \code{ItemKNN}      & 50 & $\mathbf{\num{0.07396} \pm \num{0.00000}}$ & $\mathbf{\num{0.08967} \pm \num{0.00000}}$ & \num{1.033} & \num{3.591} \\
         Temporal & \code{Popularity}   & -- & $\num{0.05144} \pm \num{0.00000}$ & $\num{0.07431} \pm \num{0.00000}$ & \num{0.000} & \num{1.868} \\
-        Temporal & \code{Self MF}      & 10 & $\num{0.01296} \pm \num{0.00109}$ & $\num{0.02059} \pm \num{0.00046}$ & \num{11.632} & \num{2.033} \\
-        Temporal & \code{Self MF}      & 20 & $\num{0.01313} \pm \num{0.00098}$ & $\num{0.02100} \pm \num{0.00052}$ & \num{11.780} & \num{2.080} \\
-        Temporal & \code{Self MF}      & 50 & $\num{0.01306} \pm \num{0.00095}$ & $\num{0.02131} \pm \num{0.00053}$ & \num{11.843} & \num{2.054} \\
+        Temporal & Self MF      & 10 & $\num{0.01296} \pm \num{0.00109}$ & $\num{0.02059} \pm \num{0.00046}$ & \num{11.632} & \num{2.033} \\
+        Temporal & Self MF      & 20 & $\num{0.01313} \pm \num{0.00098}$ & $\num{0.02100} \pm \num{0.00052}$ & \num{11.780} & \num{2.080} \\
+        Temporal & Self MF      & 50 & $\num{0.01306} \pm \num{0.00095}$ & $\num{0.02131} \pm \num{0.00053}$ & \num{11.843} & \num{2.054} \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -70,10 +70,10 @@ Hình~\ref{fig:hung_model_runtime} và Bảng~\ref{tab:hung_internal_models} cho
 \begin{itemize}
     \item \textbf{\code{PopularityRecommender}:} Đạt tốc độ nhanh nhất ở cả hai pha, chỉ tốn \num{0.000} giây huấn luyện (một lượt duyệt \code{np.bincount}) và \num{1.868}--\num{1.972} giây cho toàn bộ pha xếp hạng, đồng thời tệp lưu trữ \code{.pkl} chỉ chứa vector đếm \code{item\_counts} rất nhẹ.
     Đổi lại, do không cá nhân hóa nên chất lượng gợi ý bị giới hạn ở mức chuẩn cơ sở.
-    \item \textbf{\code{ItemKNN}:} Đạt sự cân bằng tốt nhất giữa chi phí huấn luyện và chất lượng: chỉ mất \num{1.033}--\num{1.134} giây để chuẩn hóa và nhân ma trận thưa theo khối (\code{block\_size = 512}), nhanh hơn \code{Self MF} xấp xỉ \num{10} lần nhưng mang lại độ chính xác cao nhất.
+    \item \textbf{\code{ItemKNN}:} Đạt điểm số \code{Recall@10} và \code{NDCG@10} cao nhất trong các mô hình nội bộ được so sánh; thời gian huấn luyện \num{1.033}--\num{1.134} giây, nhanh hơn \code{Self MF} xấp xỉ \num{10} lần nhưng chậm hơn \code{Popularity}.
     Sự đánh đổi nằm ở pha suy luận \code{rank\_s} chậm hơn gần gấp đôi (\num{3.591}--\num{3.958} giây) do phải thực hiện phép nhân ma trận thưa với \code{user\_history}, cùng kích thước snapshot lớn hơn vì phải lưu thêm lịch sử tương tác của người dùng.
     \item \textbf{\code{Self MF}:} Có thời gian huấn luyện cao nhất (\num{11.512}--\num{11.843} giây cho 20 epoch SGD bằng Python thuần), tăng nhẹ khi $k$ tăng từ \num{10} lên \num{50}.
     Tuy nhiên, pha suy luận \code{rank\_s} của \code{Self MF} rất nhanh (\num{2.033}--\num{2.301} giây) nhờ vector hóa phép nhân ma trận-vector (BLAS) và dung lượng snapshot gọn nhẹ (chỉ gồm $P, Q, b_u, b_i$).
 \end{itemize}
 
-Từ các kết quả trên, trong kiến trúc hiện tại, \code{ItemKNN} là mô hình phù hợp nhất cho bài toán xếp hạng Top-K cả về độ chính xác lẫn thời gian huấn luyện; nếu muốn nâng cao chất lượng xếp hạng cho dòng mô hình nhân tố ẩn như \code{MF}, hướng cải tiến cần thiết là thay hàm mục tiêu RMSE bằng hàm tối ưu thứ hạng theo cặp như BPR kết hợp \textit{negative sampling}.
+Từ các kết quả trên, trong kiến trúc hiện tại, \code{ItemKNN} đạt điểm số \code{Recall@10} và \code{NDCG@10} cao nhất, có thời gian huấn luyện thấp hơn \code{Self MF} nhưng cao hơn \code{Popularity}; nếu muốn nâng cao chất lượng xếp hạng cho dòng mô hình nhân tố ẩn như \code{MF}, hướng cải tiến cần thiết là thay hàm mục tiêu RMSE bằng hàm tối ưu thứ hạng theo cặp như BPR kết hợp \textit{negative sampling}.

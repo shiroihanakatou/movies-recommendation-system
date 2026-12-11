@@ -61,7 +61,7 @@ Phần bổ sung này không sửa \code{Result} và không thay đổi các đ�
 \code{compare.py} tách riêng các bước phân tích tham số, chạy benchmark, in báo cáo và ghi CSV.
 CLI cho phép chọn phương pháp chia, danh sách mô hình, lưới factors, danh sách seeds và thư mục đầu ra.
 Danh mục mô hình nội bộ được lấy từ \code{MODEL\_REGISTRY}; \code{cornac\_mf} được xử lý như adapter đối chiếu riêng.
-Các mô hình MF nội bộ và Cornac nhận factors, seed cùng các siêu tham số của lượt benchmark; những mô hình không dùng factors chỉ chạy một cấu hình cho mỗi seed.
+Các mô hình Self MF và Cornac MF nhận factors, seed cùng các siêu tham số của lượt benchmark; những mô hình không dùng factors chỉ chạy một cấu hình cho mỗi seed.
 
 Với mỗi seed, \code{run\_benchmark} tạo một đối tượng split rồi dùng cùng tập train/test cho các mô hình và cấu hình factors của seed đó.
 Cách tổ chức này làm cho phép so sánh trong cùng seed dựa trên một phép chia chung, đồng thời tránh dựng lại split ở từng mức factors.

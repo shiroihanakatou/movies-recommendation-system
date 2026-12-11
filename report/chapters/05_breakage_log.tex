@@ -1,3 +1,72 @@
 \section{Tổng hợp các điểm vỡ kiến trúc}
-\label{sec:phi_breakage_log}
-\tbd{Bổ sung bảng BRK-1 đến BRK-12 và các trường hợp phân tích.}
+\label{sec:phi_breakage_summary}
+
+Bảng~\ref{tab:phi_breakage_summary_1} tổng hợp các điểm vỡ theo lớp/hàm,
+giả định ngầm của v1 và nguyên tắc SOLID/OOP liên quan.
+Các mã \brk{BRK-1} đến \brk{BRK-12} chỉ được phân tích chi tiết trong các chương sở hữu.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Tổng hợp các điểm vỡ \brk{BRK-1} đến \brk{BRK-12}}
+\label{tab:phi_breakage_summary_1}
+\begin{tabularx}{\textwidth}{
+    >{\centering\arraybackslash}p{1.85cm}
+    >{\raggedright\arraybackslash}p{3.8cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{3.0cm}
+}
+\hline
+\textbf{Mã} & \textbf{Lớp/hàm vỡ} & \textbf{Giả định ngầm của v1} & \textbf{Nguyên tắc liên quan} \\
+\hline
+\brk{BRK-1} & \code{Reader.\allowbreak\_filter} & Mỗi bản ghi đầu vào luôn chỉ gồm đúng ba trường UIR & OCP \\
+\brk{BRK-2} & \code{BaseMethod.\allowbreak\_validate\allowbreak\_records} & Độ dài bản ghi và ngữ cảnh kiểm tra luôn cố định ba trường & SRP, OCP \\
+\brk{BRK-3} & \code{BaseMethod.\allowbreak\_\_init\allowbreak\_\_} & Định dạng dữ liệu chỉ được phép là \code{UIR} & OCP \\
+\brk{BRK-4} & \code{App.\allowbreak\_train\allowbreak\_and\allowbreak\_load} & Tầng Service được phép kiểm tra bản ghi thô đúng ba trường & DIP, Encapsulation \\
+\brk{BRK-5} & \code{Recommender.\allowbreak rank} & Hòa điểm không xuất hiện; \code{argpartition}/\allowbreak\code{argsort} có thể thay thế nhau & LSP \\
+\brk{BRK-6} & \code{Recommender.\allowbreak fit}, \newline \code{Recommender.\allowbreak rate} & Mọi mô hình đều dự đoán rating và Dataset có \code{min/max/global\_mean} & LSP, ISP \\
+\brk{BRK-7} & \code{BaseMethod.\allowbreak evaluate} & \code{diagnostics} chỉ thuộc evaluate và unknown-item luôn bằng không sau build & Encapsulation \\
+\brk{BRK-8} & \code{Recommender.\allowbreak save/load}, \newline \code{ItemKNN} & \code{train\_set} không cần thiết sau huấn luyện cho mọi mô hình & Encapsulation \\
+\brk{BRK-9} & \code{StratifiedSplit.\allowbreak split} & Mỗi bản ghi có thể unpack thành đúng ba trường & OCP \\
+\brk{BRK-10} & \code{Dataset.\allowbreak\_\_init\allowbreak\_\_} & Tham số công khai \code{timestamps} không cần lưu hoặc kiểm tra & Encapsulation \\
+\brk{BRK-11} & \code{ranking\allowbreak\_eval} & API chỉ cần trả hai phần tử metric và không cần truyền diagnostics & SRP \\
+\brk{BRK-12} & \code{main.py}, \newline \code{compare.py} & Mô hình và phương pháp chia chỉ là \code{MF} với \code{StratifiedSplit}/\code{UIR} & OCP, DIP \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Các tình huống tiêu biểu}
+\label{sec:phi_breakage_cases}
+
+\paragraph{Tình huống 1: mở rộng định dạng dữ liệu ở Data Layer.}
+\brk{BRK-1} và \brk{BRK-10} thuộc cùng chuỗi thay đổi từ UIR sang UIRT.
+Để xem traceback, nguyên nhân gốc và cách sửa, xem Mục~\ref{sec:phat_data_breakages}.
+
+\paragraph{Tình huống 2: đánh giá theo thời gian và mô hình xếp hạng.}
+\brk{BRK-2}, \brk{BRK-3}, \brk{BRK-5}, \brk{BRK-6}, \brk{BRK-7}, \brk{BRK-9} và \brk{BRK-11}
+được phân tích qua các chương Evaluation và Model.
+Các trạng thái \code{TemporalSplit}, \code{diagnostics}, \code{predicts\_rating} và tie-break
+được đối chiếu lần lượt tại Mục~\ref{sec:thai_evaluation_layer} và Mục~\ref{sec:hung_model_layer}.
+
+\paragraph{Tình huống 3: điều phối dữ liệu và lựa chọn thành phần ở Service/CLI.}
+\brk{BRK-4} và \brk{BRK-12} liên quan đến ranh giới kiểm tra dữ liệu và registry/factory.
+Traceback và cách khắc phục thuộc Mục~\ref{sec:phi_service_core}.
+
+\section{Bài học kiểm thử}
+\label{sec:phi_breakage_lesson}
+
+Không test cũ nào của v1 bắt được đủ \num{12} mã \brk{BRK-1} đến \brk{BRK-12}.
+Các test này nằm ngoài phạm vi của v1:
+chúng yêu cầu định dạng UIRT, TemporalSplit, diagnostics, mô hình không dự đoán rating,
+hoặc cấu hình mô hình qua registry.
+Chạy lại test v1 vì thế chỉ khóa hành vi tương thích ngược,
+không chứng minh kiến trúc chịu được các hợp đồng mới ở v2.
+
+Quy trình test đỏ trước mỗi sửa đổi đã làm rõ khác biệt này:
+traceback xác nhận giả định nào của v1 không còn đúng,
+test sau sửa khóa bảo toàn hành vi mới.
+Chương tổng hợp không lặp lại phân tích chi tiết;
+người đọc đối chiếu mã BRK ở Bảng~\ref{tab:phi_breakage_summary_1}
+với mục đã được tham chiếu trong từng lớp.

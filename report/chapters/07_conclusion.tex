@@ -1,3 +1,114 @@
-\section{Kết luận và hướng phát triển}
+\section{Tổng kết kết quả đạt được}
 \label{sec:phi_conclusion}
-\tbd{Bổ sung kết luận, code smells, giới hạn và hướng mở rộng.}
+
+\subsection{Những cải tiến đã thực hiện}
+
+Đồ án 2 mở rộng hệ thống từ dữ liệu tương tác \code{UIR} sang hỗ trợ
+\code{UIRT} và đánh giá theo thời gian.
+Tầng Dữ liệu bảo toàn \code{timestamp}; \code{TemporalSplit} phân chia tương
+tác muộn nhất của từng người dùng vào tập kiểm tra; cơ chế
+\code{diagnostics} ghi nhận số tương tác bị loại và số người dùng được đánh
+giá.
+Ở tầng Mô hình và Dịch vụ, \code{PopularityRecommender}, \code{ItemKNN},
+\code{MODEL\_REGISTRY} và \code{SPLIT\_REGISTRY} mở rộng khả năng lựa chọn mô
+hình và phương pháp chia dữ liệu, thay vì giới hạn quy trình ở \code{MF} và
+\code{StratifiedSplit}.
+Các thay đổi này được trình bày tại Mục~\ref{sec:phat_uirt_support},
+Mục~\ref{sec:thai_evaluation_layer}, Mục~\ref{sec:hung_model_layer} và
+Mục~\ref{sec:phi_service_core}.
+
+Kết quả trên các cấu hình đã khảo sát cho thấy Recall@10 và NDCG@10 của
+\code{TemporalSplit} thấp hơn \code{StratifiedSplit}.
+Chẳng hạn, với \code{MF} có $k=10$, Recall@10 giảm từ \num{0.02276} xuống
+\num{0.01296}, còn NDCG@10 giảm từ \num{0.03621} xuống \num{0.02059}.
+\code{ItemKNN} đạt kết quả cao nhất trong ba mô hình nội bộ ở cả hai giao
+thức: Recall@10/NDCG@10 lần lượt là \num{0.18008}/\num{0.24920} trên
+\code{StratifiedSplit} và \num{0.07396}/\num{0.08967} trên
+\code{TemporalSplit}.
+\code{Popularity} cũng vượt \code{Self MF} trong các cấu hình được báo cáo,
+trong khi tăng số chiều ẩn của \code{Self MF} chưa cho thấy xu hướng cải
+thiện rõ rệt.
+Đây là kết quả trong phạm vi bộ dữ liệu MovieLens và thiết lập thực nghiệm
+của đồ án, không nên khái quát thành kết luận cho các tập dữ liệu hoặc hệ
+thống khác.
+Phân tích chi tiết được trình bày tại Mục~\ref{sec:thai_exp_evaluation} và
+Mục~\ref{sec:hung_exp_models}.
+
+V2 đồng thời duy trì hành vi mặc định của lệnh \code{python main.py} khi
+không có tham số; golden test dùng để kiểm tra các hành vi tương thích đã
+được xác định.
+Nhật ký \brk{BRK-1} đến \brk{BRK-12} cho thấy các giả định thiết kế của v1
+bộc lộ khi hệ thống được mở rộng sang định dạng dữ liệu, phương pháp đánh
+giá và loại mô hình mới.
+Các kiểm thử sẵn có của v1 không phát hiện những điểm vỡ này.
+Việc viết kiểm thử trước khi sửa và bổ sung kiểm thử hồi quy giúp ghi nhận
+nguyên nhân, đồng thời bảo vệ các hợp đồng mới.
+Bảng tổng hợp và bài học kiểm thử được trình bày tại
+Mục~\ref{sec:phi_breakage_summary} và Mục~\ref{sec:phi_breakage_lesson}.
+
+\subsection{Hạn chế và tồn tại}
+\label{sec:phi_conclusion_limits}
+
+Trong phạm vi v2, một số vấn đề thiết kế và giới hạn đánh giá vẫn chưa được
+giải quyết.
+\code{eval\_methods/base\_method.py} phụ thuộc vào \code{Result} trong
+\code{experiment/result.py}, tạo ra quan hệ phụ thuộc ngược từ tầng Đánh giá
+sang tầng Experiment/Service và làm mờ ranh giới giữa tính toán với trình
+bày kết quả.
+Bên cạnh đó, \code{Recommender} chưa kế thừa \code{abc.ABC};
+\code{score()} chỉ ném \code{NotImplementedError}.
+Do đó, lớp con không cài đặt phương thức này vẫn có thể được khởi tạo và chỉ
+phát sinh lỗi khi chạy.
+
+Thực nghiệm hiện giới hạn ở chế độ warm-start, tức người dùng và phim cần
+xuất hiện trong dữ liệu huấn luyện; hệ thống chưa xử lý cold-start.
+\code{TemporalSplit} chia theo lịch sử của từng người dùng thay vì một mốc
+cắt thời gian toàn cục.
+Khi nhiều tương tác có cùng timestamp, thứ tự xử lý chỉ là quy ước của phép
+chia.
+
+Ở tầng phục vụ, \code{App} sử dụng \code{remove\_seen=False}.
+Mô hình được nạp không giữ \code{train\_set}, vì vậy hệ thống có thể đề xuất
+lại những phim người dùng đã xem.
+
+Các kết quả thực nghiệm được tổng hợp từ ba seed.
+Độ lệch chuẩn mô tả mức phân tán giữa các lượt chạy, không phải khoảng tin
+cậy; riêng với \code{TemporalSplit}, các seed không tạo ra các phép chia độc
+lập và khác biệt của \code{MF} chủ yếu đến từ khởi tạo mô hình.
+Ngoài ra, một đánh giá chưa quan sát không đồng nghĩa với việc người dùng
+không thích phim đó.
+Các chỉ số đánh giá ngoại tuyến trong báo cáo chưa đo lường độ đa dạng
+(diversity), tính mới lạ (novelty) hoặc mức hài lòng thực tế.
+
+\section{Hướng phát triển trong tương lai}
+\label{sec:phi_future_directions}
+
+Đối với phụ thuộc ngược giữa các tầng, có thể chuyển hợp đồng kết quả sang
+một thành phần dùng chung hoặc để tầng gọi đảm nhiệm việc chuyển đổi.
+Đồng thời, nên đánh giá khả năng chuyển \code{Recommender} thành lớp trừu
+tượng để phát hiện sớm lớp con chưa triển khai \code{score()}.
+Các thay đổi cần được thiết kế cùng kiểm thử API và rà soát tương thích.
+
+Để mở rộng ra ngoài chế độ warm-start, có thể khai thác đặc trưng nội dung
+hoặc metadata cho người dùng và phim mới, đồng thời xây dựng giao thức đánh
+giá cold-start riêng.
+Với \code{TemporalSplit}, nên khảo sát mốc cắt thời gian toàn cục và quy tắc
+xử lý timestamp trùng có tính tường minh, tất định.
+Ảnh hưởng của các lựa chọn này cần được báo cáo trên tập huấn luyện, tập
+kiểm tra và các chỉ số đánh giá.
+
+Đối với việc loại trừ phim đã xem, có thể lưu lịch sử cần thiết trong
+tệp mô hình hoặc cung cấp lịch sử cho tầng phục vụ.
+Sau đó, bật \code{remove\_seen} và kiểm thử toàn bộ luồng lưu, nạp và gợi ý.
+
+Để mô tả độ ổn định và độ bất định của kết quả đáng tin cậy hơn, cần mở rộng
+số seed và giao thức đánh giá, rồi lựa chọn phương pháp thống kê phù hợp với
+thiết kế thực nghiệm.
+
+Cuối cùng, có thể nghiên cứu các mục tiêu xếp hạng cho dữ liệu
+\code{implicit}, chẳng hạn BPR kết hợp chiến lược lấy mẫu âm phù hợp.
+Chiến lược này cần thận trọng vì tương tác chưa quan sát không thể mặc nhiên
+xem là phản hồi tiêu cực.
+Đánh giá tiếp theo cũng nên bổ sung độ đa dạng và tính mới lạ, đồng thời
+kiểm chứng mức hài lòng qua nghiên cứu người dùng hoặc dữ liệu vận hành thực
+tế.

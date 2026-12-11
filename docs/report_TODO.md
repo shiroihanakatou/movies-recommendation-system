@@ -90,7 +90,7 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | [x] | B1.13 | `03_model.tex`, phần A: `predicts_rating` + guard `rate()`, `PopularityRecommender` (công thức tie-break `float64`, user lạ), `MODEL_REGISTRY`/`build_model()`, `ItemKNN` | P0 | 2,5 | G2 | R4.2 |
 | [x] | B1.14 | `03_model.tex`, phần B: `\brk{BRK-5}` (`lexsort`, **đánh đổi O(N+K log K) → O(N log N)**, kết quả chạy lại golden MF), `\brk{BRK-6}`, `\brk{BRK-8}` kèm traceback từ `hung.md` | P0 | 2,5 | G2 | R4.2 |
 | [x] | B1.15 | `06b_exp_models.tex`: MF vs Popularity vs ItemKNN (Cornac MF là mốc đối chiếu), chất lượng ranking vs `train_s`/`rank_s`; báo cáo trung thực kể cả kết quả bất lợi | P0 | 3 | G2 | R4.2, X3.4 |
-| [ ] | B1.16 | Review PR của Phi: `00_intro.tex` và khung biên dịch | P0 | 0,5 | tối | |
+| [x] | B1.16 | Review PR của Phi: `00_intro.tex` và khung biên dịch | P0 | 0,5 | tối | |
 
 **Phi (Service + Mở đầu + Review)**
 
@@ -99,17 +99,17 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 | [x] | B1.17 | `04a_service_core.tex`: `\brk{BRK-4}`, `\brk{BRK-12}`; `main.py`/`argparse`; `Experiment.run()` nối diagnostics; `compare.py` (registry, `_verify_mapping`, thread = 1 trước `import numpy`, lazy import, CSV 13 cột); hạ tầng kiểm thử T0.8 (discovery `__init__.py`). **Không nhắc `mapping_checks.json`** | P0 | 3 | G2 | R4.2 |
 | [x] | B1.18 | `00_intro.tex`: bối cảnh v1 → v2, giới hạn v1 đã tự nhận, cam kết tương thích ngược (golden) | P0 | 1,5 | G2 | R4.2 |
 | [x] | B1.19 | **Review + merge PR UML và `tables/`** (kiểm: biên dịch, nhãn, đúng thư mục sở hữu, hình đọc được); ≤ 30 phút/PR | P0 | 1 | 14:00 | |
-| [ ] | B1.20 | **Review PR chương** sau G2 theo checklist `report_SPEC` mục 5 (DoD): biên dịch, nhãn, `\tbd`, số liệu mẫu 3–5 con số, đúng thuật ngữ SPEC; ≤ 30 phút/PR; comment để tác giả sửa sáng Thứ Ba | P0 | 2,5 | 23:30 | |
+| [x] | B1.20 | **Review PR chương** sau G2 theo checklist `report_SPEC` mục 5 (DoD): biên dịch, nhãn, `\tbd`, số liệu mẫu 3–5 con số, đúng thuật ngữ SPEC; ≤ 30 phút/PR; comment để tác giả sửa sáng Thứ Ba | P0 | 2,5 | 23:30 | |
 
 ### Phase B2: Thứ Ba 08/12 (merge, ghép, soát chéo), G3 lúc 12:00 và G4 lúc 22:00
 
 | Xong | ID | Việc | Owner | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|---|
-| [ ] | B2.1 | Sửa PR theo comment của Phi, push (trước 11:00) | Mỗi người | P0 | 1 | 11:00 | |
+| [x] | B2.1 | Sửa PR theo comment của Phi, push (trước 11:00) | Mỗi người | P0 | 1 | 11:00 | |
 | [x] | B2.2 | `05_breakage_log.tex`: bảng `BRK-1…12` theo SPEC mục 8 (lớp/hàm vỡ, giả định ngầm, SRP/OCP/LSP/ISP/DIP/Encapsulation), 2–3 tình huống tiêu biểu **dùng `\ref` tới chương đã có, không chép lại**, bài học "test cũ của v1 không bắt được BRK nào" | Phi | P0 | 2 | 10:00 | X3.5 |
-| [ ] | B2.3 | `07_conclusion.tex`: tổng kết, 2 code smell (Evaluation import `Result`; `Recommender` không phải ABC), giới hạn & hướng mở rộng (`report_SPEC` mục 4) | Phi | P0 | 1,5 | 11:30 | |
-| [ ] | B2.4 | **G3:** review lần cuối, merge mọi PR còn lại; `report` biên dịch sạch | Phi | P0 | 0,5 | 12:00 | |
-| [ ] | B2.5 | **R4.3 ghép báo cáo:** thống nhất thuật ngữ theo SPEC (RG4), đánh số hình/bảng, xóa `??` và `\tbd`, kiểm tra lề bảng, mục lục, tài liệu tham khảo, các `\ref` chéo giữa chương | Phi | P0 | 4 | 16:30 | R4.3 |
+| [x] | B2.3 | `07_conclusion.tex`: tổng kết, 2 code smell (Evaluation import `Result`; `Recommender` không phải ABC), giới hạn & hướng mở rộng (`report_SPEC` mục 4) | Phi | P0 | 1,5 | 11:30 | |
+| [x] | B2.4 | **G3:** review lần cuối, merge mọi PR còn lại; `report` biên dịch sạch | Phi | P0 | 0,5 | 12:00 | |
+| [x] | B2.5 | **R4.3 ghép báo cáo:** thống nhất thuật ngữ theo SPEC (RG4), đánh số hình/bảng, xóa `??` và `\tbd`, kiểm tra lề bảng, mục lục, tài liệu tham khảo, các `\ref` chéo giữa chương | Phi | P0 | 4 | 16:30 | R4.3 |
 | [ ] | B2.6 | **R4.4 soát chéo số liệu** theo bảng mục 4: mọi con số/hình/UML đối chiếu `results/final_*.csv`, `docs/BREAKAGE_LOG/*.md`, README mục 1 và SPEC mục 7; lỗi ghi thành danh sách, người soát nhắn chủ chương | Chéo | P0 | 2 | 19:00 | R4.4 |
 | [ ] | B2.7 | Sửa lỗi từ R4.4 (PR nhỏ, đúng tệp của mình), Phi merge | Chủ chương | P0 | 1 | G4 | |
 | [ ] | B2.8 | Viết kịch bản demo 5 phút: stratified → temporal → Popularity vs MF, kèm đoạn "đây là chỗ v1 vỡ" | Phi | P0 | 1 | 21:00 | R4.5 |

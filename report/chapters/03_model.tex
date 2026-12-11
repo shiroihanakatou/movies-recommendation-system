@@ -63,14 +63,14 @@
     \textit{+ total\_users, total\_items : int \guillemotleft prop\guillemotright}
     \nodepart{three}
     + \_\_init\_\_(name, trainable, verbose) \\
-    + knows\_user(u), knows\_item(i) : bool \\
+    + knows\_user(user\_idx), knows\_item(item\_idx) : bool \\
     \# \_check\_is\_fitted() : void \\
     + fit(train\_set, val\_set=None) : self \\
-    \textit{+ score(u: int, i: int=None)* : float | ndarray} \\
+    \textit{+ score(user\_idx: int, item\_idx: int=None)* : float | ndarray} \\
     + default\_score() : float \\
-    + rate(u: int, i: int, clipping=True) : float \\
-    + rank(u: int, item\_indices=None, k=-1) : tuple \\
-    + recommend(uid, k=-1, remove\_seen=F) : list \\
+    + rate(user\_idx: int, item\_idx: int, clipping=True) : float \\
+    + rank(user\_idx: int, item\_indices=None, k=-1) : tuple \\
+    + recommend(user\_id, k=-1, remove\_seen=F) : list \\
     + save(save\_dir=None) : str \\
     \underline{+ load(model\_path, trainable=F) : Recommender}
 };
@@ -90,7 +90,7 @@
 \node[exception, below=0.5cm of annmixin] (scoreexception) {
     \centering \textbf{\guillemotleft exception\guillemotright} \\ \textbf{ScoreException}
     \nodepart{two}
-    \textit{(Ném lỗi Cold-Start khi truy vấn user/item lạ)}
+    \textit{(MF ném lỗi Cold-Start khi truy vấn user/item lạ)}
 };
 
 % 4. MF
@@ -107,7 +107,7 @@
     + \_\_init\_\_(name="MF", k=10, max\_iter=20, ...) \\
     \# \_init(), \_fit\_sgd(), \_compute\_rmse() \\
     + fit(train\_set, val\_set=None) : self \\
-    + score(u: int, i: int=None) : float | ndarray \\
+    + score(user\_idx: int, item\_idx: int=None) : float | ndarray \\
     + get\_vector\_measure() : str \\
     + get\_user\_vectors(), get\_item\_vectors()
 };
@@ -202,14 +202,14 @@ Sang Giai đoạn 2, khi mở rộng hệ thống sang các mô hình xếp hạ
     \textit{+ total\_users, total\_items : int \guillemotleft prop\guillemotright}
     \nodepart{three}
     + \_\_init\_\_(name, trainable, verbose) \\
-    + knows\_user(u), knows\_item(i) : bool \\
+    + knows\_user(user\_idx), knows\_item(item\_idx) : bool \\
     \# \_check\_is\_fitted() : void \\
     + fit(train\_set, val\_set=None) : self \textit{(getattr)} \\
-    \textit{+ score(u: int, i: int=None)* : float | ndarray} \\
+    \textit{+ score(user\_idx: int, item\_idx: int=None)* : float | ndarray} \\
     + default\_score() : float \\
-    + rate(u, i, clipping=True) : float \textit{(guard)} \\
-    + rank(u, item\_indices=None, k=-1) : tuple \textit{(lexsort)} \\
-    + recommend(uid, k=-1, remove\_seen=F) : list \\
+    + rate(user\_idx, item\_idx, clipping=True) : float \textit{(guard)} \\
+    + rank(user\_idx, item\_indices=None, k=-1) : tuple \textit{(lexsort)} \\
+    + recommend(user\_id, k=-1, remove\_seen=F) : list \\
     + save(save\_dir=None) : str \\
     \underline{+ load(model\_path, trainable=F) : Recommender}
 };
@@ -242,7 +242,7 @@ Sang Giai đoạn 2, khi mở rộng hệ thống sang các mô hình xếp hạ
 \node[exception, below=0.45cm of annmixin] (scoreexception) {
     \centering \textbf{\guillemotleft exception\guillemotright} \\ \textbf{ScoreException}
     \nodepart{two}
-    \textit{(Ném lỗi Cold-Start khi truy vấn user/item lạ)}
+    \textit{(MF/ItemKNN ném lỗi với ID lạ; Popularity vẫn có điểm cho user lạ)}
 };
 
 % 5. MF
@@ -258,7 +258,7 @@ Sang Giai đoạn 2, khi mở rộng hệ thống sang các mô hình xếp hạ
     + \_\_init\_\_(name="MF", k=10, ...) \\
     \# \_init(), \_fit\_sgd(), \_compute\_rmse() \\
     + fit(train\_set, val\_set=None) : self \\
-    + score(u: int, i: int=None) : float | ndarray \\
+    + score(user\_idx: int, item\_idx: int=None) : float | ndarray \\
     + get\_vector\_measure(), get\_*\_vectors()
 };
 
@@ -272,7 +272,7 @@ Sang Giai đoạn 2, khi mở rộng hệ thống sang các mô hình xếp hạ
     \nodepart{three}
     + \_\_init\_\_(name="Popularity", mode="count", ...) \\
     + fit(train\_set, val\_set=None) : self \\
-    + score(u: int, i: int=None) : float64 | ndarray
+    + score(user\_idx: int, item\_idx: int=None) : float64 | ndarray
 };
 
 % 7. ItemKNN (v2)
@@ -286,7 +286,7 @@ Sang Giai đoạn 2, khi mở rộng hệ thống sang các mô hình xếp hạ
     \nodepart{three}
     + \_\_init\_\_(name="ItemKNN", k=50, binarize=True, ...) \\
     + fit(train\_set, val\_set=None) : self \textit{(block cosine)} \\
-    + score(u: int, i: int=None) : float64 | ndarray
+    + score(user\_idx: int, item\_idx: int=None) : float64 | ndarray
 };
 
 % Trục kế thừa chung
@@ -329,7 +329,7 @@ Tầng Mô hình v2 giữ nguyên thuật toán \code{MF}~\cite{koren2009matrix}
 \begin{itemize}
     \item \textbf{Vai trò: } Cung cấp \textit{non-personalized baseline} tham khảo từ \code{MostPop} của Cornac~\cite{salah2020cornac}, kế thừa \code{Recommender} với \code{predicts\_rating = False}.
     \item \textbf{Cơ chế tính độ phổ biến:} Trong \code{fit()}, mô hình thống kê tần suất xuất hiện của từng sản phẩm qua \code{np.bincount} trên \code{train\_set.uir\_tuple[1]} theo hai chế độ: \code{mode="count"} (đếm toàn bộ lượt tương tác) và \code{mode="positive"} (chỉ đếm các tương tác đạt ngưỡng $r_{ui} \ge 4{,}0$).
-    \item \textbf{Tránh hòa điểm và xử lý người dùng mới:} Phương thức \code{score(user\_idx, item\_idx)} tính điểm theo công thức:
+    \item \textbf{Tránh hòa điểm và xử lý người dùng mới:} Phương thức \code{score(user\_idx, item\_idx=None)} tính điểm theo công thức:
     \begin{equation}
         s_i = c_i + 10^{-6} \cdot \frac{|I| - i}{|I|}
     \end{equation}

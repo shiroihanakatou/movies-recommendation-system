@@ -162,7 +162,7 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 | Mở đầu | Mục tiêu, lý do chọn hướng, giới hạn v1 đã tự nhận | Phi |
 | Data layer v2 | UIRT, `from_uirt`, BRK-1/10, UML before/after | Phát |
 | Evaluation layer v2 | `TemporalSplit`, BRK-2/3/7/9/11, so sánh 2 split | Thái |
-| Model layer v2 | `predicts_rating`, Popularity, BRK-5/6 (+BRK-8 nếu làm ItemKNN) | Hưng |
+| ~~Model layer v2~~ | `predicts_rating`, Popularity, BRK-5/6 (+BRK-8 nếu làm ItemKNN) | Hưng |
 | Service/CLI/Benchmark | `App`, `main.py`, `compare.py`, BRK-4, BRK-12 | Phi (+ Phát cho phần test) |
 | **Nhật ký vỡ & sửa** | Tổng hợp BRK: v1 vỡ ở đâu, sửa thế nào, bài học OCP/LSP/DIP | Phi tổng hợp |
 | Thực nghiệm | Kết quả, phân tích, giới hạn | Thái + Hưng |

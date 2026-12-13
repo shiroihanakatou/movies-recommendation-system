@@ -1,0 +1,132 @@
+\section{Service Core}
+\label{sec:phi_service_core}
+
+\subsection{Vai trò của tầng dịch vụ}
+
+Tầng dịch vụ nối cấu hình chạy với các thành phần dữ liệu, đánh giá và mô hình.
+Trong v2, trách nhiệm này được chia thành hai luồng liên quan nhưng độc lập: \code{main.py} khởi chạy ứng dụng gợi ý tương tác cho người dùng, còn \code{compare.py} điều phối benchmark và xuất kết quả để phân tích.
+Cả hai điểm vào đều nhận cấu hình từ dòng lệnh thay vì cố định một mô hình và một phương pháp chia dữ liệu trong thân chương trình.
+
+Thiết kế Service trước khi mở rộng được trình bày ở Hình~\ref{fig:phi_service_before}.
+Ở phiên bản này, luồng điều phối gắn với các lựa chọn triển khai cụ thể và giả định dữ liệu đầu vào theo định dạng \code{UIR}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/phi/service_layer_uml_before.png}
+    \caption{Sơ đồ UML tầng Service trước khi mở rộng sang v2}
+    \label{fig:phi_service_before}
+\end{figure}
+
+Trong v2, phần đọc tham số, lựa chọn thành phần và điều phối thực thi được phân tách rõ hơn.
+Hình~\ref{fig:phi_service_after} thể hiện cấu trúc sau khi bổ sung các điểm vào CLI cùng cơ chế registry/factory, cho phép lựa chọn phương pháp chia và mô hình mà không gắn cứng chúng trong luồng chính.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figures/phi/service_layer_uml_after.png}
+    \caption{Sơ đồ UML tầng Service sau khi mở rộng sang v2}
+    \label{fig:phi_service_after}
+\end{figure}
+
+\subsection{Điểm vào ứng dụng và CLI}
+
+Trong \code{main.py}, \code{parse\_args(argv)} phân tích và kiểm tra các tùy chọn \code{--split}, \code{--model}, \code{--seed}, \code{--factors} và \code{--test-size}.
+Cấu hình mặc định là \code{stratified}, \code{mf}, seed 3005, 10 latent factors và tỷ lệ test 0,2.
+Số factors phải dương và tỷ lệ test phải thuộc khoảng mở $(0,1)$.
+Tham số \code{argv} cho phép truyền đối số trực tiếp khi kiểm thử mà không phụ thuộc vào \code{sys.argv}.
+
+Hàm \code{main} chọn định dạng đầu vào tương ứng với phương pháp chia: \code{UIR} cho \code{stratified} và \code{UIRT} cho \code{temporal}.
+Sau đó, chương trình nạp tương tác và metadata phim, tạo phương pháp chia qua \code{SPLIT\_REGISTRY}, tạo mô hình qua \code{build\_model}, rồi cấu hình hai metric xếp hạng \code{Recall@10} và \code{NDCG@10}.
+Luồng huấn luyện và phục vụ được giao cho \code{App}.
+Lời gọi được đặt trong \code{if \_\_name\_\_ == "\_\_main\_\_"} để có thể import các hàm CLI khi kiểm thử mà không tự khởi chạy ứng dụng.
+
+\code{App} kiểm tra dữ liệu đầu vào, tạo thư mục tạm, gọi \code{Experiment} để huấn luyện và lưu mô hình, rồi nạp checkpoint để phục vụ.
+Vòng lặp nhận user ID và số lượng phim, xử lý yêu cầu không hợp lệ, và dừng khi người dùng chọn thoát hoặc luồng nhập kết thúc.
+Khi có metadata, ID phim được hiển thị thành tên phim.
+Kết thúc \code{run()}, mô hình phục vụ được xóa khỏi trạng thái ứng dụng và thư mục tạm tự động được dọn.
+
+\subsection{Điều phối thực nghiệm và chẩn đoán}
+
+\code{Experiment} là bộ điều phối ở mức thư viện, không phải điểm vào dòng lệnh.
+Khi được khởi tạo, nó xác thực phương pháp đánh giá, danh sách mô hình, metric và các cờ cấu hình.
+Trong \code{run()}, mỗi mô hình được chuyển cho \code{eval\_method.evaluate}; kết quả test và, nếu được yêu cầu và có tập validation, kết quả validation được lưu vào \code{ExperimentResult}.
+Mô hình được lưu khi có cấu hình \code{save\_dir}.
+
+Sau khi đánh giá, \code{Experiment.run()} đọc thuộc tính \code{diagnostics} của phương pháp đánh giá nếu đó là một dictionary không rỗng và nối các cặp khóa--giá trị vào chuỗi \code{output}.
+Kết quả cuối cùng được in đúng một lần.
+Phần bổ sung này không sửa \code{Result} và không thay đổi các đối số truyền cho \code{evaluate()}, qua đó giữ nguyên định dạng kết quả và hợp đồng đánh giá hiện có.
+Ở luồng benchmark, hàm \code{evaluate} trong \code{compare.py} nhận chẩn đoán của phép chia, ghép với chẩn đoán từ \code{ranking\_eval(..., return\_diagnostics=True)}, rồi đưa các trường cần thiết vào từng bản ghi kết quả.
+
+\subsection{Benchmark đa mô hình và đa phương pháp chia}
+
+\code{compare.py} tách riêng các bước phân tích tham số, chạy benchmark, in báo cáo và ghi CSV.
+CLI cho phép chọn phương pháp chia, danh sách mô hình, lưới factors, danh sách seeds và thư mục đầu ra.
+Danh mục mô hình nội bộ được lấy từ \code{MODEL\_REGISTRY}; \code{cornac\_mf} được xử lý như adapter đối chiếu riêng.
+Các mô hình Self MF và Cornac MF nhận factors, seed cùng các siêu tham số của lượt benchmark; những mô hình không dùng factors chỉ chạy một cấu hình cho mỗi seed.
+
+Với mỗi seed, \code{run\_benchmark} tạo một đối tượng split rồi dùng cùng tập train/test cho các mô hình và cấu hình factors của seed đó.
+Cách tổ chức này làm cho phép so sánh trong cùng seed dựa trên một phép chia chung, đồng thời tránh dựng lại split ở từng mức factors.
+Phương pháp \code{temporal} nhận dữ liệu \code{UIRT}; phương pháp còn lại nhận \code{UIR}.
+Thời gian huấn luyện và xếp hạng được đo riêng.
+Báo cáo terminal có phần kết quả từng lượt và phần tổng hợp trung bình cùng độ lệch chuẩn.
+
+Kết quả được ghi thành CSV UTF-8 với 13 cột: \code{split}, \code{model}, \code{factors}, \code{seed}, \code{recall@10}, \code{ndcg@10}, \code{train\_s}, \code{rank\_s}, \code{evaluated\_users}, \code{skipped\_no\_positive\_users}, \code{n\_test\_raw}, \code{n\_test\_kept} và \code{n\_unknown\_dropped}.
+Tên tệp có tiền tố phương pháp chia và dấu thời gian; thư mục đầu ra được tạo nếu chưa tồn tại.
+
+Để tránh cấu hình giới hạn luồng bị áp dụng quá muộn, \code{compare.py} đặt mặc định bốn biến \code{OMP\_NUM\_THREADS}, \code{OPENBLAS\_NUM\_THREADS}, \code{MKL\_NUM\_THREADS} và \code{NUMEXPR\_NUM\_THREADS} trước khi nạp NumPy.
+Thư viện Cornac chỉ được import khi adapter \code{CornacModel} được khởi tạo hoặc huấn luyện, nên các benchmark chỉ dùng mô hình nội bộ không cần nạp phụ thuộc đối chiếu này.
+Adapter cũng xác minh số lượng user/item và ánh xạ chỉ số trước khi huấn luyện mô hình ngoài; nếu bất biến không khớp, phép chạy dừng với \code{RuntimeError} thay vì tiếp tục trên dữ liệu có nguy cơ sai lệch.
+
+Quy trình benchmark được khái quát trong Hình~\ref{fig:phi_compare_uml}.
+Sơ đồ phân tách ba vai trò: \code{compare.py} điều phối các seed, mô hình và cấu hình factors; vùng Model/Adapter khởi tạo và huấn luyện mô hình phù hợp; Evaluation Layer xếp hạng và trả diagnostics về bộ điều phối.
+Sau đó, \code{compare.py} tổng hợp kết quả để in báo cáo và ghi CSV.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.82\textwidth]{figures/phi/compare_uml.png}
+    \caption{Cấu trúc các thành phần trong luồng benchmark}
+    \label{fig:phi_compare_uml}
+\end{figure}
+
+\subsection{Các lỗi thiết kế được phát hiện và khắc phục}
+
+\paragraph{\brk{BRK-4}: từ chối bản ghi có timestamp.}
+Khi bổ sung đánh giá theo thời gian, bước kiểm tra đầu vào ở \code{App} phải chấp nhận bản ghi \code{UIRT} gồm bốn trường.
+Trước khi sửa, bước này chỉ cho phép bản ghi ba trường; kiểm thử hồi quy cho dữ liệu bốn trường ghi nhận lỗi:
+
+\begin{traceback}
+  Traceback (most recent call last):
+    File "/home/shiroihana/Projects/movies-recommendation-system/tests/serving/test_app.py", line 136, in test_train_and_load_accepts_uirt_four_field_records
+        app._train_and_load(cache_dir="/tmp")
+    File "/home/shiroihana/Projects/movies-recommendation-system/implement/serving/app.py", line 62, in _train_and_load
+        raise ValueError("Mỗi bản ghi trong data phải có dạng (user, item, rating).")
+    ValueError: Mỗi bản ghi trong data phải có dạng (user, item, rating).
+\end{traceback}
+
+Nguyên nhân là kiểm tra ở tầng Service gắn với một cấu trúc duy nhất, vốn phù hợp với \code{UIR} nhưng không còn đúng khi ứng dụng hỗ trợ \code{UIRT}.
+Bản sửa chấp nhận bản ghi tuple/list có ba hoặc bốn trường, đồng thời giữ từ khóa \code{"dạng"} trong thông báo để duy trì tương thích với kiểm thử cũ.
+Việc xác nhận hình dạng cơ bản không thay thế trách nhiệm diễn giải timestamp và chia tập của các thành phần dữ liệu/đánh giá.
+Lỗi này cho thấy tầng Service kiểm tra quá sâu cấu trúc dữ liệu thô, trái với tinh thần DIP và Encapsulation.
+
+\paragraph{\brk{BRK-12}: điểm vào gắn cứng với lựa chọn triển khai.}
+Trong phiên bản trước, \code{main.py} và \code{compare.py} chưa cung cấp các hàm CLI có thể gọi độc lập; luồng chạy gắn với các lớp cụ thể, định dạng \code{UIR} và cách khởi chạy trực tiếp.
+Khi cần thêm \code{TemporalSplit} và các mô hình khác, thiếu điểm vào có thể kiểm thử khiến cấu hình và lựa chọn thành phần khó mở rộng.
+Hai test đã ghi nhận các lỗi import tương ứng:
+
+\begin{traceback}
+    Traceback (most recent call last):
+        File "C:\Users\Dell\Desktop\projects\movies-recommendation-system\tests\test_main.py", line 24, in test_main_entrypoint_supports_temporal_and_popularity
+            from main import main
+    ImportError: cannot import name 'main' from 'main' (C:\Users\Dell\Desktop\projects\movies-recommendation-system\main.py)
+\end{traceback}
+
+\begin{traceback}
+    Traceback (most recent call last):
+        File "C:\Users\Dell\Desktop\projects\movies-recommendation-system\tests\test_compare.py", line 16, in test_parse_args_default_values
+            from compare import parse_args
+    ImportError: cannot import name 'parse_args' from 'compare' (C:\Users\Dell\Desktop\projects\movies-recommendation-system\compare.py)
+\end{traceback}
+
+Phần sửa đóng gói hai luồng thành các hàm \code{parse\_args} và \code{main}, đồng thời chỉ chạy CLI khi tệp được thực thi trực tiếp.
+Ứng dụng tra cứu phương pháp chia trong \code{SPLIT\_REGISTRY} và mô hình trong factory/registry; benchmark tách thành các hàm chạy, trình bày và xuất kết quả.
+Riêng mô hình Cornac được đặt sau adapter để việc dùng các mô hình nội bộ không phụ thuộc vào import Cornac.
+Các thay đổi này giảm phụ thuộc vào triển khai cụ thể ở module điều phối (DIP) và cho phép mở rộng lựa chọn mà không phải viết lại luồng chính (OCP), đồng thời tạo điểm gọi ổn định cho kiểm thử CLI.

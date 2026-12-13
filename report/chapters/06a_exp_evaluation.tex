@@ -1,0 +1,66 @@
+\section{So sánh phương pháp chia dữ liệu}
+\label{sec:thai_exp_evaluation}
+Hai bảng~\ref{tab:phat_stratified} và~\ref{tab:phat_temporal} trình bày kết quả của cùng lưới model trên hai phương pháp chia.
+Cả hai dùng cùng dữ liệu ban đầu, tỷ lệ test mục tiêu, ngưỡng rating và evaluator; điểm trong mỗi lượt là trung bình theo các user đủ điều kiện đánh giá.
+Để đọc kết quả so sánh, cần lưu ý rằng cùng số lượng test thô không có nghĩa hai split giữ cùng interaction hoặc cùng user sau bước lọc.
+
+\subsection{Từ test thô đến tập được đánh giá}
+Mỗi split tạo \num{19940} interaction test trước khi lọc unknown.
+Với StratifiedSplit, ba seed \num{1}, \num{42} và \num{3005} lần lượt có \num{780}, \num{802} và \num{837} interaction bị loại, tương ứng khoảng \num{3.91}\%, \num{4.02}\% và \num{4.20}\% của test thô.
+Số interaction còn lại lần lượt là \num{19160}, \num{19138} và \num{19103}.
+
+Với TemporalSplit, cả ba seed tạo cùng một phép chia: \num{1682} interaction bị loại, tương đương khoảng \num{8.44}\% test thô; còn \num{18258} interaction được giữ.
+Trong lưới đã chạy, tỷ lệ bị loại của temporal cao hơn từng lượt stratified.
+Một khả năng là các item xuất hiện ở phần muộn của lịch sử chưa xuất hiện trong train, nhưng thống kê tổng này không cho biết riêng mỗi nguyên nhân hoặc số item phân biệt.
+\code{n\_unknown\_dropped} đếm interaction bị loại do user hoặc item unknown; nó không phải số phim mới.
+
+Số user được chấm cũng cần xem riêng.
+Với stratified, số user được đánh giá lần lượt là \num{597}, \num{595} và \num{602}; temporal có \num{590} user trong cả ba lượt.
+Một user có interaction train và test sau lọc vẫn có thể không có rating đạt ngưỡng positive trong test; evaluator bỏ qua user đó khi lấy trung bình metric.
+Vì vậy, điểm cuối mô tả chất lượng trên các user và interaction còn đủ điều kiện trong từng protocol, không bao gồm các item unknown đã bị loại.
+
+\subsection{Ảnh hưởng của cách chia đến chất lượng ranking}
+Hình~\ref{fig:thai_model_split_quality} đối chiếu Recall@10 và NDCG@10 của từng cấu hình trên hai split.
+Các cột thể hiện trung bình qua ba seed, còn thanh sai số là độ lệch chuẩn mẫu; giá trị chi tiết nằm ở hai bảng phía trên.
+Trong lưới kết quả này, trung bình của cả hai metric trên temporal đều thấp hơn stratified ở từng cấu hình model được khảo sát.
+
+Với \code{Self MF} và $k=10$, Recall@10 giảm từ \num{0.02276} trên stratified xuống \num{0.01296} trên temporal; NDCG@10 giảm từ \num{0.03621} xuống \num{0.02059}.
+Hai con số đầu cho thấy tỷ lệ positive test hợp lệ được tìm lại trong top-10 giảm theo giá trị trung bình của các lượt; hai con số sau cho thấy điểm có xét vị trí của positive cũng thấp hơn.
+Recall không phải tỷ lệ phim trong top-10 được dự đoán đúng: mẫu số của nó là số positive hợp lệ trong test của user.
+
+Xu hướng tương tự xuất hiện ở các baseline.
+Popularity đạt Recall@10 \num{0.09904} và NDCG@10 \num{0.15503} trên stratified, so với \num{0.05144} và \num{0.07431} trên temporal.
+Với ItemKNN, hai metric tương ứng là \num{0.18008}, \num{0.24920} và \num{0.07396}, \num{0.08967}.
+Các kết quả này cho thấy lựa chọn protocol ảnh hưởng đến kết luận về độ lớn metric; phần so sánh giữa các model và thời gian được trình bày riêng ở mục tiếp theo.
+
+Không thể suy ra từ bảng rằng thời gian là nguyên nhân duy nhất làm điểm giảm.
+Hai cách chia tạo ra các interaction train/test khác nhau; bước lọc và tập user được chấm cũng khác nhau.
+Muốn tách riêng tác động của từng yếu tố cần một thiết kế đối chứng bổ sung, thay vì quy toàn bộ chênh lệch cho một yếu tố.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{figures/thai/model_split_quality.pdf}{\includegraphics[width=\linewidth]{figures/thai/model_split_quality.pdf}}{\fbox{Chạy plot\_model\_split.py để tạo biểu đồ}}
+\caption{Recall@10 và NDCG@10 theo model và split; thanh sai số là SD mẫu qua ba seed.}
+\label{fig:thai_model_split_quality}
+\end{figure}
+
+\subsection{Cách diễn giải ba seed}
+Với StratifiedSplit, seed quyết định sampling nên mỗi lượt có thể chọn một tập train/test khác.
+Với MF, seed còn có thể ảnh hưởng quá trình huấn luyện.
+SD của stratified vì vậy phản ánh biến động kết hợp của phép chia và model trong cấu hình hiện tại, không tách riêng được hai nguồn này.
+
+TemporalSplit không dùng seed để chọn interaction: cùng input và thứ tự ban đầu tạo cùng train/test.
+Với MF, các lượt có thể khác nhau do khởi tạo và quá trình huấn luyện theo seed; chúng không phải ba phép chia temporal độc lập.
+Popularity và ItemKNN có SD metric bằng 0 trên temporal trong CSV đã chạy, nghĩa là các lượt được ghi có cùng điểm; điều đó không khẳng định kết quả sẽ giữ nguyên trên dataset hoặc protocol khác.
+Ba seed cung cấp một mô tả ban đầu về độ phân tán, không phải khoảng tin cậy hay bằng chứng về ý nghĩa thống kê.
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{figures/thai/model_split_diagnostics.pdf}{\includegraphics[width=.9\linewidth]{figures/thai/model_split_diagnostics.pdf}}{\fbox{Chạy plot\_model\_split.py để tạo biểu đồ}}
+\caption{Tỷ lệ interaction bị loại và số user được đánh giá; mỗi điểm ứng với một seed.}
+\label{fig:thai_model_split_diagnostics}
+\end{figure}
+
+Hình~\ref{fig:thai_model_split_diagnostics} thể hiện trung bình và SD mẫu của hai thống kê theo seed.
+Các thống kê này thuộc phép chia và bước build/evaluate; cùng một split và seed không được cộng lặp lại theo số model hoặc số cấu hình $k$.
+TemporalSplit cũng chia theo thời gian từng user, nên kết quả ở đây chưa phải đánh giá tại một mốc cắt toàn cục của hệ thống.

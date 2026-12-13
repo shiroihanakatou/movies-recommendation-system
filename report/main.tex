@@ -1,21 +1,15 @@
 % !TEX program = pdflatex
+% !BIB program = biber
 \documentclass[vietnamese]{reportDoCS2025}
 
-\usepackage{lmodern}
-\usepackage{anyfontsize}
-\usepackage{float}
-\usepackage{caption}
-\usepackage{graphicx}
-\usepackage{tikz}
-\usetikzlibrary{shapes.multipart, positioning, arrows.meta, shadows}
-\usepackage{amssymb}
-\setcounter{tocdepth}{1}
+\input{preamble}
+\input{macros}
 
 %--------------------------------------
 \university{ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH}
 \school{TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN}
 \title{HỆ THỐNG GỢI Ý PHIM}
-\subtitle{Báo Cáo Kỹ Thuật \\ Thiết kế \& Thực nghiệm Hệ thống Gợi ý}
+\subtitle{Báo Cáo Đồ Án 2 \\ Mở rộng đánh giá theo thời gian và mô hình xếp hạng}
 
 \students{%
   \textbf{25122003} -- Lê Thanh Phi \\
@@ -24,29 +18,49 @@
   \textbf{25122034} -- Vương Thành Phát
 }
 \team{FMM team}
-
 \supervisors{TS. Lê Trung Hoàng}
 
 %--------------------------------------
-\addbibresource{biblio.bib}
-
+\addbibresource{references.bib}
+\addbibresource{bib/phat.bib}
+\addbibresource{bib/thai.bib}
+\addbibresource{bib/hung.bib}
 
 \begin{document}
 
 \cover
+\numRoman
+\contents
+\listImages
+\listTables
 \pageNumber
 
-\contents
+\chapter{Mở đầu}
+\input{chapters/00_intro}
 
-%--------------------------------------
-\input{system_architecture/main}
-\input{data_layer/main}
-\input{model_layer/main}
-\input{evaluation_layer/main}
-\input{service_layer/main}
-\input{experiment_report/main}
+\chapter{Data Layer v2}
+\input{chapters/01_data}
+
+\chapter{Evaluation Layer v2}
+\input{chapters/02_evaluation}
+
+\chapter{Model Layer v2}
+\input{chapters/03_model}
+
+\chapter{Service, CLI và Benchmark}
+\input{chapters/04_service_wrapper}
+
+\chapter{Nhật ký Vỡ và Sửa chữa Kiến trúc}
+\input{chapters/05_breakage_log}
+
+\chapter{Thực nghiệm và Phân tích Kết quả}
+\input{chapters/06_experiments_wrapper}
+
+\chapter{Kết luận và Hướng phát triển}
+\input{chapters/07_conclusion}
+
 \clearpage
-
+\nocite{*}
 \printbibliography
 
 \end{document}

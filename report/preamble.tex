@@ -1,0 +1,35 @@
+% Engine: pdfLaTeX (kèm biber). Build bằng: latexmk -pdf main.tex
+\usepackage{lmodern}
+% Register the quote glyph slots in T5 for csquotes punctuation tracking.
+\DeclareQuoteGlyph{T5}{13}
+\DeclareQuoteGlyph{T5}{14}
+\DeclareQuoteGlyph{T5}{15}
+\DeclareQuoteGlyph{T5}{16}
+\DeclareQuoteGlyph{T5}{17}
+\DeclareQuoteGlyph{T5}{18}
+\DeclareQuoteGlyph{T5}{19}
+\DeclareQuoteGlyph{T5}{20}
+\DeclareQuoteGlyph{T5}{34}
+\DeclareQuoteGlyph{T5}{39}
+\DeclareQuoteGlyph{T5}{96}
+% Monospaced T5 text has no protrusion; declare that explicitly.
+\SetProtrusion[name=T5-lmtt]{encoding=T5,family=lmtt}{}
+\usepackage{anyfontsize}
+\usepackage{multirow}
+\usetikzlibrary{shapes.multipart, positioning, arrows.meta, shadows}
+\setcounter{tocdepth}{1}
+
+\sisetup{
+    group-digits = integer
+}
+
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{
+    fontsize=\small,
+    breaklines=true,
+    frame=single
+}
+\DefineVerbatimEnvironment{traceback}{Verbatim}{
+    fontsize=\small,
+    breaklines=true,
+    frame=single
+}

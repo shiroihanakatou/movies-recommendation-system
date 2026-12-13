@@ -34,3 +34,17 @@ experiment_outputs/
 results/*
 !results/.gitkeep
 !results/final_*.csv
+
+# LaTeX build artifacts (nhánh report)
+report/**/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.synctex.gz
+report/main.pdf

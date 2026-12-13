@@ -162,7 +162,7 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 | Mở đầu | Mục tiêu, lý do chọn hướng, giới hạn v1 đã tự nhận | Phi |
 | Data layer v2 | UIRT, `from_uirt`, BRK-1/10, UML before/after | Phát |
 | Evaluation layer v2 | `TemporalSplit`, BRK-2/3/7/9/11, so sánh 2 split | Thái |
-| ~~Model layer v2~~ | `predicts_rating`, Popularity, BRK-5/6 (+BRK-8 nếu làm ItemKNN) | Hưng |
+| Model layer v2 | `predicts_rating`, Popularity, BRK-5/6 (+BRK-8 nếu làm ItemKNN) | Hưng |
 | Service/CLI/Benchmark | `App`, `main.py`, `compare.py`, BRK-4, BRK-12 | Phi (+ Phát cho phần test) |
 | **Nhật ký vỡ & sửa** | Tổng hợp BRK: v1 vỡ ở đâu, sửa thế nào, bài học OCP/LSP/DIP | Phi tổng hợp |
 | Thực nghiệm | Kết quả, phân tích, giới hạn | Thái + Hưng |
@@ -172,13 +172,13 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 
 | ID | Việc | Owner | P | h |
 |---|---|---|---|---|
-| R4.1 | UML before/after cho layer mình | Mỗi người | P0 | 2 |
-| R4.2 | Viết chương của mình | Mỗi người | P0 | 4-6 |
-| R4.3 | Ghép báo cáo, thống nhất thuật ngữ/đánh số | Phi | P0 | 4 |
-| R4.4 | Soát chéo số liệu với `results/final_*.csv` | Chéo | P0 | 2 |
-| R4.5 | Kịch bản demo 5 phút: stratified → temporal → Popularity vs MF, kèm đoạn "đây là chỗ v1 vỡ" | Phi | P0 | 2 |
-| R4.6 | Luyện vấn đáp phần của mình | Mỗi người | P0 | 1 |
-| R4.7 | Nộp, **đừng để còn 4 phút 44 giây như đồ án 1** | Phi | P0 | |
+| ~~R4.1~~ | UML before/after cho layer mình | Mỗi người | P0 | 2 |
+| ~~R4.2~~ | Viết chương của mình | Mỗi người | P0 | 4-6 |
+| ~~R4.3~~ | Ghép báo cáo, thống nhất thuật ngữ/đánh số | Phi | P0 | 4 |
+| ~~R4.4~~ | Soát chéo số liệu với `results/final_*.csv` | Chéo | P0 | 2 |
+| ~~R4.5~~ | Kịch bản demo 5 phút: stratified → temporal → Popularity vs MF, kèm đoạn "đây là chỗ v1 vỡ" | Phi | P0 | 2 |
+| ~~R4.6~~ | Luyện vấn đáp phần của mình | Mỗi người | P0 | 1 |
+| ~~R4.7~~ | Nộp, **đừng để còn 4 phút 44 giây như đồ án 1** | Phi | P0 | |
 
 ---
 
@@ -212,4 +212,4 @@ MF fit ~11 giây/lượt (đồ án 1) nên chạy nhanh. `TemporalSplit` tất 
 | 2: Tính năng | ✅ | Có bổ sung model ItemKNN|
 | Tích hợp #2 | ✅ | |
 | 3: Thí nghiệm | ✅ | |
-| 4: Báo cáo & nộp | ⬜ | |
+| 4: Báo cáo & nộp | ✅ | |

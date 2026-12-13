@@ -5,7 +5,7 @@ Hệ thống gợi ý phim trên bộ dữ liệu **MovieLens**, tổ chức the
 - **v1 (đồ án 1):** Matrix Factorization tự triển khai, đánh giá bằng chia ngẫu nhiên theo user.
 - **v2 (đồ án 2):** đánh giá **theo thời gian** và thêm **model không dự đoán rating**, nhằm kiểm tra mức độ mở rộng của kiến trúc v1.
 
-> Tài liệu kỹ thuật: [`docs/SPEC.md`](docs/SPEC.md) (quy ước & hợp đồng giữa các module) · [`docs/TODO.md`](docs/TODO.md) (phân công & lịch) · [`docs/BREAKAGE_LOG.md`](docs/BREAKAGE_LOG.md) (nhật ký những chỗ v1 bị vỡ khi nâng cấp) · [`report/`](report/) (báo cáo & UML).
+> Tài liệu kỹ thuật: [`docs/SPEC.md`](docs/SPEC.md) (quy ước & hợp đồng giữa các module) · [`docs/TODO.md`](docs/TODO.md) (phân công & lịch) · [`docs/BREAKAGE_LOG/`](docs/BREAKAGE_LOG/) (nhật ký những chỗ v1 bị vỡ khi nâng cấp) · [`report/`](report/) (báo cáo & UML).
 
 ---
 
@@ -153,7 +153,7 @@ python compare.py --split temporal --models mf,popularity,cornac_mf \
                   --factors 10,20,50 --seeds 1,42,3005 --out results/
 ```
 
-Kết quả xuất ra `results/<split>_<thời-gian>.csv` gồm: `split, model, factors, seed, recall@10, ndcg@10, fit_s, eval_s` cùng các số liệu `diagnostics` (số user được chấm, số interaction unknown bị loại, ...). Cornac chỉ là mốc đối chiếu cho MF, không thuộc protocol chính.
+Kết quả xuất ra `results/<split>_<thời-gian>.csv` với các cột `split, model, factors, seed, recall@10, ndcg@10, train_s, rank_s, evaluated_users, skipped_no_positive_users, n_test_raw, n_test_kept, n_unknown_dropped`. Hai cột thời gian lần lượt đo thời gian huấn luyện và xếp hạng; các cột còn lại cuối danh sách là diagnostics. Cornac chỉ là mốc đối chiếu cho MF, không thuộc protocol chính.
 
 ## 7. Giao thức đánh giá
 
@@ -210,7 +210,7 @@ RUN_SLOW=1 python -m unittest discover -s tests -p "test*.py"        # Linux/mac
 $env:RUN_SLOW=1; python -m unittest discover -s tests -p "test*.py"  # Windows PowerShell
 ```
 
-`tests/test_golden_v1.py` khóa hành vi của v1 (số interaction train/test, số user được chấm, điểm MF). Mọi thay đổi làm lệch các số này phải được giải thích trong `docs/BREAKAGE_LOG.md`.
+`tests/test_golden_v1.py` khóa hành vi của v1 (số interaction train/test, số user được chấm, điểm MF). Mọi thay đổi làm lệch các số này phải được giải thích trong [`docs/BREAKAGE_LOG/`](docs/BREAKAGE_LOG/).
 
 ## 11. Giới hạn đã biết
 
@@ -224,7 +224,7 @@ $env:RUN_SLOW=1; python -m unittest discover -s tests -p "test*.py"  # Windows P
 
 1. Đọc [`docs/SPEC.md`](docs/SPEC.md) trước khi sửa code, **đổi giao diện công khai thì phải sửa SPEC trong cùng PR**.
 2. Nhánh `feat/<module>-<mô-tả>`, PR nhỏ, Phi review; `main` luôn xanh.
-3. Gặp chỗ nâng cấp làm vỡ code cũ, ghi vào [`docs/BREAKAGE_LOG.md`](docs/BREAKAGE_LOG.md).
+3. Gặp chỗ nâng cấp làm vỡ code cũ, ghi vào [`docs/BREAKAGE_LOG/`](docs/BREAKAGE_LOG/).
 4. Tiến độ và phân công: [`docs/TODO.md`](docs/TODO.md).
 
 ## 13. Nhóm thực hiện

@@ -1,6 +1,7 @@
 # compare.py: Đặc tả chi tiết (v1 → v2)
  
 > **Trạng thái:** bản cuối (23/11/2026), đầu ra task T0.7; các quyết định T0.6 đã chốt ở mục 9. **Chủ sở hữu:** Phi (tác giả `compare.py`). **Kiểm thử & thực nghiệm:** Phát.
+> **Lưu trữ:** đặc tả này ghi lại yêu cầu và quyết định ở giai đoạn triển khai. Các checklist `[ ]` bên dưới là checklist thiết kế ban đầu, không phải danh sách việc còn mở; dùng `compare.py` và README để xem cách chạy hiện tại.
 > **Vị trí trong bộ tài liệu:** đặc tả chi tiết của [`SPEC.md`](SPEC.md) mục 6.4. Giao diện (CLI, cột CSV) **không vượt quá** SPEC 6.4; chỗ SPEC còn bỏ ngỏ ("...") được làm rõ ở mục 3.6 và phải sửa lại trong SPEC cùng PR (G2).
 > **Task liên quan:** T0.7, S2.4, S2.5, S2.3, D2.3, X3.1, X3.2, X3.6. **Điểm vỡ:** BRK-12 (Phi; `main.py`, `compare.py`); BRK-11 (Thái; `ranking_eval`, được `compare.py` sử dụng).
 > **Đã đối chiếu với:** `compare.py` v1 (144 dòng, đã đọc từng dòng), `SPEC.md` 0.3 (mục 0.1 hàng 17-20, 4.4, 5.4, 6.2, 6.4, 8, 9, 10), `TODO.md` (T0.7, S2.x, D2.3, X3.x, mục 4), `README.md` (mục 6.2).
@@ -245,17 +246,16 @@ evaluated_users, skipped_no_positive_users, n_test_raw, n_test_kept, n_unknown_d
 - 8 cột đầu và 5 khóa diagnostics đều do SPEC 6.4 nêu; dấu "..." của SPEC 6.4 được hiểu là **không có cột nào khác**. Sửa SPEC 6.4 thay "..." bằng danh sách này (G2).
 - Đủ cho các số liệu 6.1.5 và 6.5.1 yêu cầu: test thô (`n_test_raw`), interaction bị loại (`n_unknown_dropped`), user được chấm (`evaluated_users`), user không còn positive (`skipped_no_positive_users`). Số train không có cột riêng nhưng suy ra được: `n_train = 100.836 - n_test_raw` (100.836 là số rating của `ml-latest-small`; `load_feedback()` dùng `Reader()` mặc định, không lọc). Khớp Bảng 6.2: 100.836 − 19.940 = 80.896.
 - `factors` để trống khi `None`. Khóa diagnostics thiếu ⇒ ô rỗng (không crash).
-- Tên cột thời gian là `train_s`, `rank_s`. README mục 6.2 đang ghi `fit_s`, `eval_s` (sai), sửa ở **X3.6**.
+- Tên cột thời gian là `train_s`, `rank_s`. **Lịch sử:** README từng ghi `fit_s`, `eval_s`; lỗi này đã được sửa (X3.6).
 - Phát đặt tên tệp chốt `results/final_stratified.csv`, `results/final_temporal.csv` (X3.2).
 ### 3.7 `.gitignore` (S2.5)
  
 ```gitignore
 results/*
-!results/.gitkeep
 !results/final_*.csv
 ```
  
-Commit kèm `results/.gitkeep`. Test ghi CSV vào thư mục tạm, không ghi vào `results/`.
+Không cần file `.gitkeep`: thư mục được giữ bởi các CSV kết quả chuẩn đang được commit. Test ghi CSV vào thư mục tạm, không ghi vào `results/`.
  
 ---
  

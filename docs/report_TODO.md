@@ -1,6 +1,7 @@
 # TODO_report v2: Phân công, lịch và cut-line cho báo cáo (06/12 – 09/12)
 
 > **Hôm nay:** 06/12/2026 (Chủ nhật, ngày code freeze). **Hạn nộp đã xác nhận:** 22:00 ngày 09/12/2026.
+> **Lưu trữ (13/12/2026):** báo cáo đã nộp và các cổng G0–G7 đã đóng. B3.3/R4.6 vẫn để chưa hoàn thành trong bảng tiến độ; không có bằng chứng để đổi trạng thái mục đó.
 
 > **Giờ nộp thật:** `T = 22:00 ngày 09/12/2026` *(mọi mốc "T−x" bên dưới tính từ đây.)*
 

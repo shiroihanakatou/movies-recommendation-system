@@ -2,6 +2,7 @@
 
 > **Hôm nay:** 22/11/2026 (CN). **Giả định hạn nộp:** ~09/12/2026. Nếu hạn thật khác, dời các mốc theo tỷ lệ.
 > Tick `[x]` khi task thỏa *Definition of Done* (SPEC mục 10). Phi cập nhật bảng tiến độ ở cuối.
+> **Lưu trữ:** kế hoạch này mô tả tiến độ v2 trong giai đoạn 22/11–09/12/2026. Các phase và mốc báo cáo đã kết thúc; đây là hồ sơ lịch sử, không phải backlog đang hoạt động.
 > **Ký hiệu:** `P0` bắt buộc · `P1` nên có · `P2` nếu dư thời gian · `h` = giờ ước lượng
 
 ---

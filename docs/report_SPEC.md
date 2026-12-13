@@ -1,6 +1,7 @@
 # SPEC_report v2: Đặc tả Cấu trúc LaTeX & Quy ước Viết Báo cáo
 
 > **Trạng thái:** 06/12/2026 (Code Freeze hoàn tất; đã rà soát đối chiếu với `SPEC.md`, `TODO.md`, `README.md`). **Chủ sở hữu:** Phi (trưởng nhóm).
+> **Lưu trữ:** tài liệu quy ước viết báo cáo cho đợt nộp 09/12/2026; báo cáo đã được nộp. Các hạn, nhánh và phân công trong tài liệu là thông tin lịch sử, không phải hướng dẫn phát hành hiện hành.
 
 > **Tài liệu tham chiếu:** `docs/SPEC.md` (hợp đồng kỹ thuật & mã `BRK`), `docs/TODO.md` (Phase 4 & mục 5), `docs/BREAKAGE_LOG/*.md`, `results/final_*.csv`, `README.md` (môi trường, số liệu dataset, giới hạn đã biết).
 

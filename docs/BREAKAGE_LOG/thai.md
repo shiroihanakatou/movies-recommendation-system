@@ -8,7 +8,7 @@ Kiểm tra ngày 01/12/2026 trên `movies-recommendation-system(3).zip`. Baselin
 
 **Các test đỏ dưới đây được tái hiện khi review, sau khi tác giả đã implement Phase 1. Đây không phải bằng chứng lịch sử rằng tác giả đã viết test trước khi sửa.** Không có commit/PR hoặc log TDD gốc trong đầu vào để xác nhận trình tự đó.
 
-Script tái hiện: `docs/review/check_breakages.py`. Cùng 5 test: baseline lỗi cả 5; bản Phase 1 qua cả 5. Output nguyên văn nằm trong `docs/review/baseline_red.txt` và `phase1_green.txt`.
+Script tái hiện và các tệp output được tạo trong workspace review tạm thời, nhưng hiện không được lưu trong repository (`docs/review/` không tồn tại). Các traceback cần thiết được giữ nguyên bên dưới; đường dẫn trong traceback là đường dẫn của workspace lúc review, không phải liên kết tới tệp trong bản phát hành này.
 
 ---
 

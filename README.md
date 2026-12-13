@@ -5,7 +5,9 @@ Hệ thống gợi ý phim trên bộ dữ liệu **MovieLens**, tổ chức the
 - **v1 (đồ án 1):** Matrix Factorization tự triển khai, đánh giá bằng chia ngẫu nhiên theo user.
 - **v2 (đồ án 2):** đánh giá **theo thời gian** và thêm **model không dự đoán rating**, nhằm kiểm tra mức độ mở rộng của kiến trúc v1.
 
-> Tài liệu kỹ thuật: [`docs/SPEC.md`](docs/SPEC.md) (quy ước & hợp đồng giữa các module) · [`docs/TODO.md`](docs/TODO.md) (phân công & lịch) · [`docs/BREAKAGE_LOG/`](docs/BREAKAGE_LOG/) (nhật ký những chỗ v1 bị vỡ khi nâng cấp) · [`report/`](report/) (báo cáo & UML).
+> **Trạng thái:** dự án v2 và báo cáo đồ án đã hoàn tất; tài liệu kế hoạch/phân công bên dưới được giữ làm hồ sơ lịch sử, không phải backlog đang hoạt động.
+>
+> Tài liệu: [`docs/SPEC.md`](docs/SPEC.md) (đặc tả kỹ thuật v2) · [`docs/compare_SPEC.md`](docs/compare_SPEC.md) (quyết định thiết kế benchmark) · [`docs/EXPERIMENT_ANALYSIS.md`](docs/EXPERIMENT_ANALYSIS.md) (phân tích CSV kết quả) · [`docs/TODO.md`](docs/TODO.md), [`docs/report_SPEC.md`](docs/report_SPEC.md), [`docs/report_TODO.md`](docs/report_TODO.md) (hồ sơ kế hoạch đã lưu trữ) · [`docs/BREAKAGE_LOG/`](docs/BREAKAGE_LOG/) (nhật ký lỗi và bằng chứng) · [`report/`](report/) (báo cáo và UML).
 
 ---
 
@@ -22,6 +24,9 @@ Hệ thống gợi ý phim trên bộ dữ liệu **MovieLens**, tổ chức the
 | Candidate set | Item trong train mà user chưa xem |
 | Giao diện | CLI (terminal) |
 | Benchmark | `compare.py`: so sánh các model, xuất CSV (có Cornac MF làm mốc đối chiếu) |
+| Điều kiện dùng dữ liệu | MovieLens có điều khoản riêng; xem [`data/README.txt`](data/README.txt). Không dùng dữ liệu cho mục đích thương mại nếu chưa có sự cho phép theo điều khoản đó. |
+
+Repository hiện chưa khai báo giấy phép cho mã nguồn. Không suy diễn giấy phép mã nguồn từ điều khoản riêng của bộ dữ liệu; cần xác định giấy phép mã trước khi tái phân phối hoặc phát hành gói.
 
 ## 2. Điểm mới ở v2
 
@@ -59,7 +64,7 @@ Các tầng:
 1. **Data layer:** `Reader`, `Dataset`, `exceptions`; đọc/kiểm tra `UIR` và `UIRT`, ánh xạ ID sang index 0-based.
 2. **Dataset layer:** loader cho `ratings.csv`, `movies.csv` (`tags.csv`, `links.csv` chưa dùng).
 3. **Evaluation layer:** các phương pháp chia dữ liệu, lọc unknown item, tính metrics xếp hạng.
-4. **Model layer:** lớp trừu tượng `Recommender` và các model cụ thể.
+4. **Model layer:** lớp cơ sở `Recommender` và các model cụ thể.
 5. **Experiment layer:** điều phối đánh giá một hoặc nhiều model, lưu checkpoint.
 6. **Serving layer:** train/load model và phục vụ truy vấn `user_id`, `k`.
 
@@ -69,9 +74,13 @@ Các tầng:
 .
 ├── data/                      # MovieLens ml-latest-small
 ├── docs/
-│   ├── SPEC.md                # Đặc tả kỹ thuật & quy ước tích hợp
-│   ├── TODO.md                # Phân công, lịch, cut-line
-│   └── BREAKAGE_LOG/          # Nhật ký "v1 vỡ ở đâu, sửa thế nào"
+│   ├── SPEC.md                # Đặc tả kỹ thuật v2
+│   ├── compare_SPEC.md        # Quyết định thiết kế benchmark
+│   ├── EXPERIMENT_ANALYSIS.md # Phân tích kết quả CSV
+│   ├── TODO.md                # Kế hoạch lịch sử
+│   ├── report_SPEC.md         # Quy ước báo cáo đã lưu trữ
+│   ├── report_TODO.md         # Tiến độ báo cáo đã lưu trữ
+│   └── BREAKAGE_LOG/          # Nhật ký lỗi và bằng chứng
 ├── implement/
 │   ├── data/                  # Reader, Dataset, exceptions
 │   ├── datasets/              # movielens loader
@@ -109,7 +118,9 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Thư viện chính: `numpy`, `pandas`, `scipy`, `cornac`. Môi trường đã dùng để đo thực nghiệm: NumPy 2.4.6, SciPy 1.17.1, Cornac 3.1.0.
+Thư viện chính: `numpy`, `pandas`, `scipy`, `cornac`. Python 3.11.9 và NumPy 2.4.6 / SciPy 1.17.1 / Cornac 3.1.0 là môi trường tham chiếu đã thử, không phải môi trường của benchmark v2. Benchmark v2 được chạy với Python 3.14.6, NumPy 2.5.4, Pandas 3.1.0, SciPy 1.18.1 và Cornac 3.0.1; xem báo cáo đồ án để biết phần cứng và chi tiết phép đo. Các phiên bản trong `requirements.txt` chưa được khóa.
+
+Đây là cách chạy từ bản checkout của repository; hiện chưa có metadata đóng gói để cài dự án bằng `pip install .`.
 
 ## 6. Cách chạy
 
@@ -154,6 +165,19 @@ python compare.py --split temporal --models mf,popularity,cornac_mf \
 ```
 
 Kết quả xuất ra `results/<split>_<thời-gian>.csv` với các cột `split, model, factors, seed, recall@10, ndcg@10, train_s, rank_s, evaluated_users, skipped_no_positive_users, n_test_raw, n_test_kept, n_unknown_dropped`. Hai cột thời gian lần lượt đo thời gian huấn luyện và xếp hạng; các cột còn lại cuối danh sách là diagnostics. Cornac chỉ là mốc đối chiếu cho MF, không thuộc protocol chính.
+
+### 6.3 Tạo lại biểu đồ so sánh split/model
+
+Biểu đồ trong báo cáo có thể được tạo lại từ hai CSV kết quả chuẩn:
+
+```bash
+python -m pip install matplotlib
+python plot_model_split.py --stratified results/final_stratified.csv \
+                           --temporal results/final_temporal.csv \
+                           --output report/figures/thai
+```
+
+Lệnh tạo biểu đồ PNG/PDF và các bảng tổng hợp trong thư mục output. `matplotlib` là phụ thuộc tùy chọn cho biểu đồ, không nằm trong `requirements.txt`. `run_experiment_report.py` và `plot_experiment_report.py` thuộc quy trình thực nghiệm cũ, không phải quy trình benchmark hiện hành.
 
 ## 7. Giao thức đánh giá
 
@@ -220,12 +244,13 @@ $env:RUN_SLOW=1; python -m unittest discover -s tests -p "test*.py"  # Windows P
 - Số lần chạy ít (3 seed); độ lệch chuẩn không phải khoảng tin cậy.
 - Đánh giá offline không đo diversity, novelty hay độ hài lòng thực tế.
 
-## 12. Đóng góp (cho thành viên nhóm)
+## 12. Quy ước đóng góp (hồ sơ lịch sử của đồ án)
 
-1. Đọc [`docs/SPEC.md`](docs/SPEC.md) trước khi sửa code, **đổi giao diện công khai thì phải sửa SPEC trong cùng PR**.
-2. Nhánh `feat/<module>-<mô-tả>`, PR nhỏ, Phi review; `main` luôn xanh.
-3. Gặp chỗ nâng cấp làm vỡ code cũ, ghi vào [`docs/BREAKAGE_LOG/`](docs/BREAKAGE_LOG/).
-4. Tiến độ và phân công: [`docs/TODO.md`](docs/TODO.md).
+Các quy ước nhánh, review và phân công dưới đây được dùng trong quá trình làm đồ án v2; xem [`docs/TODO.md`](docs/TODO.md) như hồ sơ tiến độ đã hoàn tất, không phải quy trình cộng tác đang được duy trì.
+
+1. Đọc [`docs/SPEC.md`](docs/SPEC.md) trước khi sửa code; khi còn phát triển, đổi giao diện công khai thì cập nhật đặc tả trong cùng PR.
+2. Quy ước lịch sử: nhánh `feat/<module>-<mô-tả>`, PR nhỏ, review chéo, giữ `main` xanh.
+3. Các lỗi nâng cấp được lưu trong [`docs/BREAKAGE_LOG/`](docs/BREAKAGE_LOG/).
 
 ## 13. Nhóm thực hiện
 

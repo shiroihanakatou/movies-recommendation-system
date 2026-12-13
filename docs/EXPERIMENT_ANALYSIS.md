@@ -1,8 +1,10 @@
 # Đánh giá Thực nghiệm & phân tích Kết quả (Giai đoạn 2)
 
+> Phân tích này dùng các kết quả chốt trong `results/final_stratified.csv` và `results/final_temporal.csv`; các số liệu đã được đối chiếu lại ngày 13/12/2026.
+
 ## 1. Thiết lập thực nghiệm
 
-- **Bộ dữ liệu:** MovieLens-100k (`100.836` lượt tương tác; ngưỡng đánh giá tích cực `rating_threshold = 4.0`).
+- **Bộ dữ liệu:** MovieLens `ml-latest-small` (`100.836` lượt tương tác; ngưỡng đánh giá tích cực `rating_threshold = 4.0`).
 - **Giao thức phân chia dữ liệu:**
   - `StratifiedSplit` (`test_size = 0.2`): Phân tầng ngẫu nhiên theo từng người dùng trên 3 giá trị khởi tạo (`seed ∈ {1, 42, 3005}`).
   - `TemporalSplit` (`test_size = 0.2`): Lấy $20\%$ tương tác gần nhất theo dấu thời gian (`timestamp`) của mỗi người dùng làm tập kiểm tra.

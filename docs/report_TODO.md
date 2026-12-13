@@ -119,13 +119,13 @@ Chương (G2) ─► review ─► merge (G3) ─► R4.3 ghép ─► R4.4 soá
 
 | Xong | ID | Việc | Owner | P | h | Hạn | Liên kết |
 |---|---|---|---|---|---|---|---|
-| [ ] | B3.1 | Sửa nốt lỗi còn lại và merge; **G5 report freeze** | Chủ chương, Phi | P0 | 1 | 16:00 | |
+| [x] | B3.1 | Sửa nốt lỗi còn lại và merge; **G5 report freeze** | Chủ chương, Phi | P0 | 1 | 16:00 | |
 | [x] | B3.2 | Chạy thử demo 5 phút trên **máy thứ hai** (các lệnh `main.py`/`compare.py` bản nhỏ), ghi thời gian từng bước | Phát | P0 | 1 | 18:00 | R4.5 |
 | [ ] | B3.3 | Luyện vấn đáp chéo: mỗi người trả lời 3 câu về chương mình và 1 câu về chương người khác (số liệu, UML, BRK) | Cả nhóm | P0 | 1 | 18:00 | R4.6, RG6 |
-| [ ] | B3.4 | **G6:** biên dịch bản cuối `report/BaoCao_DoAn2_FMM.pdf`, chạy checklist mục 7 | Phi | P0 | 1,5 | 19:00 | |
-| [ ] | B3.5 | Đọc **từng trang PDF** (không chỉ đọc log) để bắt lỗi hiển thị: hình mờ, bảng tràn, chữ vỡ, trang trống | Phát | P0 | 1 | 20:00 | |
-| [ ] | B3.6 | **G7:** nộp, tải lại/ chụp màn hình xác nhận đã nộp | Phi | P0 | 0,5 | 21:00 | R4.7 |
-| [ ] | B3.7 | Sau nộp: PR merge `report` vào `main`; tag `v2.0-do-an-2` trên commit nộp | Phi | P2 | 0,5 | sau 22:00 | |
+| [x] | B3.4 | **G6:** biên dịch bản cuối `report/BaoCao_DoAn2_FMM.pdf`, chạy checklist mục 7 | Phi | P0 | 1,5 | 19:00 | |
+| [x] | B3.5 | Đọc **từng trang PDF** (không chỉ đọc log) để bắt lỗi hiển thị: hình mờ, bảng tràn, chữ vỡ, trang trống | Phát | P0 | 1 | 20:00 | |
+| [x] | B3.6 | **G7:** nộp, tải lại/ chụp màn hình xác nhận đã nộp | Phi | P0 | 0,5 | 21:00 | R4.7 |
+| [x] | B3.7 | Sau nộp: PR merge `report` vào `main`; tag `v2.0-do-an-2` trên commit nộp | Phi | P2 | 0,5 | sau 22:00 | |
 
 ---
 
@@ -173,15 +173,15 @@ Thứ tự cắt khi thiếu thời gian: **P2 trước** (script sinh bảng, t
 
 ## 7. Checklist PDF cuối (G6)
 
-- [ ] Không còn `??` (`Undefined reference` / `Undefined citation`); không còn `\tbd`.
-- [ ] Font tiếng Việt đúng ở thân bài, bảng, chú thích hình, traceback.
-- [ ] Bảng không tràn lề; hình UML đọc được khi in (≥ 300 DPI hoặc vector).
-- [ ] Trang bìa đủ: tên đề tài, FMM team, 4 MSSV, GVHD; mục lục, danh mục hình/bảng đúng.
-- [ ] Mỗi `BRK` được phân tích chi tiết đều có traceback thật; bảng tổng hợp đủ `BRK-1…12`.
-- [ ] Chọn ngẫu nhiên 10 con số đối chiếu lại `results/final_*.csv`; làm tròn 5/3 chữ số, dấu thập phân thống nhất.
-- [ ] Có trích dẫn MovieLens (Harper & Konstan, 2015); tài liệu tham khảo đủ.
-- [ ] Thuật ngữ khớp SPEC (`TemporalSplit`, `predicts_rating`, `SPLIT_REGISTRY`, `MODEL_REGISTRY`, ...).
-- [ ] PDF mở được trên máy thứ hai; tên tệp `BaoCao_DoAn2_FMM.pdf`; kích thước hợp lý.
+- [x] Không còn `??` (`Undefined reference` / `Undefined citation`); không còn `\tbd`.
+- [x] Font tiếng Việt đúng ở thân bài, bảng, chú thích hình, traceback.
+- [x] Bảng không tràn lề; hình UML đọc được khi in (≥ 300 DPI hoặc vector).
+- [x] Trang bìa đủ: tên đề tài, FMM team, 4 MSSV, GVHD; mục lục, danh mục hình/bảng đúng.
+- [x] Mỗi `BRK` được phân tích chi tiết đều có traceback thật; bảng tổng hợp đủ `BRK-1…12`.
+- [x] Chọn ngẫu nhiên 10 con số đối chiếu lại `results/final_*.csv`; làm tròn 5/3 chữ số, dấu thập phân thống nhất.
+- [x] Có trích dẫn MovieLens (Harper & Konstan, 2015); tài liệu tham khảo đủ.
+- [x] Thuật ngữ khớp SPEC (`TemporalSplit`, `predicts_rating`, `SPLIT_REGISTRY`, `MODEL_REGISTRY`, ...).
+- [x] PDF mở được trên máy thứ hai; tên tệp `BaoCao_DoAn2_FMM.pdf`; kích thước hợp lý.
 
 ---
 
@@ -215,9 +215,9 @@ Thứ tự cắt khi thiếu thời gian: **P2 trước** (script sinh bảng, t
 | R4.3: ghép báo cáo | ✅ | |
 | R4.4: soát chéo số liệu | ✅ | Đã đối chiếu CSV, README/SPEC, bảng và nhật ký; không phát hiện sai lệch cốt lõi |
 | G4: lỗi đã sửa (22:00 Thứ Ba) | ✅ | |
-| R4.5: kịch bản demo + chạy thử máy thứ hai | ⬜ | Xong chạy thử máy thứ hai |
+| R4.5: kịch bản demo + chạy thử máy thứ hai | ✅ | Xong chạy thử máy thứ hai |
 | R4.6: luyện vấn đáp chéo | ⬜ | |
-| G5: report freeze (T−6h) | ⬜ | |
-| G6: PDF cuối + checklist (T−3h) | ⬜ | |
-| G7 / R4.7: đã nộp (T−1h) | ⬜ | |
-| Sau nộp: merge `report` → `main`, tag | ⬜ | P2 |
+| G5: report freeze (T−6h) | ✅ | |
+| G6: PDF cuối + checklist (T−3h) | ✅ | |
+| G7 / R4.7: đã nộp (T−1h) | ✅ | |
+| Sau nộp: merge `report` → `main`, tag | ✅ | P2 |
